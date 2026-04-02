@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#0f1432"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ZapCRM"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152.png"/>
+<link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144.png"/>
+<link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128.png"/>
+<title>ZapCRM — Gestão de Contatos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<!-- SheetJS para exportação Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- jsPDF + autoTable para exportação PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f6fb;--sur:#fff;--sur2:#f0f2f8;--bdr:#e2e6f0;
+  --nv:#1e2d52;--bl:#1a6cf6;--blh:#1457d4;--bls:#e8f0fe;
+  --gr:#059669;--grs:#d1fae5;--rd:#dc2626;--rds:#fee2e2;
+  --yw:#d97706;--yws:#fef3c7;--or:#ea580c;--ors:#ffedd5;
+  --pu:#7c3aed;--pus:#ede9fe;--cy:#0891b2;--pk:#db2777;
+  --t1:#1e2d52;--t2:#4a5568;--t3:#94a3b8;
+  --r:8px;--rl:12px;--fn:'Nunito',sans-serif;
+  --sh:0 1px 4px rgba(0,0,0,.08);--shm:0 6px 24px rgba(0,0,0,.13);
+}
+body{font-family:var(--fn);font-size:14px;color:var(--t1);background:var(--bg);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#c8cde0;border-radius:99px}
+input,select,textarea,button{font-family:var(--fn)}
+
+/* Topbar */
+.topbar{background:var(--nv);height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+.mk{background:var(--pu);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
+.tback{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s}
+.tback:hover{background:rgba(255,255,255,.22)}
+
+/* Layout */
+.page{max-width:1300px;margin:0 auto;padding:20px}
+.phdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+
+/* Botões */
+.btn{padding:8px 16px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-p{background:var(--bl);color:#fff}.btn-p:hover:not(:disabled){background:var(--blh)}
+.btn-g{background:var(--sur);border:1px solid var(--bdr);color:var(--t2)}.btn-g:hover:not(:disabled){background:var(--sur2)}
+.btn-s{background:var(--gr);color:#fff}.btn-s:hover:not(:disabled){filter:brightness(.92)}
+.btn-yw{background:var(--yw);color:#fff}.btn-yw:hover:not(:disabled){filter:brightness(.92)}
+.btn-pu{background:var(--pu);color:#fff}.btn-pu:hover:not(:disabled){filter:brightness(.92)}
+.btn-rd{background:var(--rd);color:#fff}.btn-rd:hover:not(:disabled){filter:brightness(.92)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:14px 16px;box-shadow:var(--sh);cursor:pointer;transition:.15s}
+.stat:hover{box-shadow:var(--shm);transform:translateY(-1px)}
+.stat.active{border-color:var(--bl);background:var(--bls)}
+.stat-ic{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:6px}
+.stat-n{font-size:24px;font-weight:900;line-height:1}
+.stat-l{font-size:10px;color:var(--t3);font-weight:700;margin-top:2px}
+
+/* Painel de Filtros */
+.filter-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.filter-title{font-size:13px;font-weight:800;color:var(--t2);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.wide{grid-column:span 2}
+.fl{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px}
+.fc{width:100%;padding:8px 11px;border:1px solid var(--bdr);border-radius:var(--r);font-size:13px;color:var(--t1);background:var(--sur);outline:none;transition:.15s}
+.fc:focus{border-color:var(--bl);box-shadow:0 0 0 3px rgba(26,108,246,.1)}
+.filter-actions{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.filter-active-count{font-size:12px;font-weight:700;color:var(--bl);padding:4px 10px;background:var(--bls);border-radius:99px;display:none}
+
+/* Barra de ações */
+.action-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sel-count{font-size:12px;font-weight:700;color:var(--t2);padding:6px 12px;background:var(--sur2);border-radius:var(--r);border:1px solid var(--bdr)}
+
+/* Tabela */
+.card-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);box-shadow:var(--sh);overflow:hidden}
+.tw{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{background:var(--sur2);padding:8px 10px;text-align:left;font-weight:700;color:var(--t3);font-size:10px;text-transform:uppercase;white-space:nowrap;letter-spacing:.04em}
+table.tbl td{padding:7px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+table.tbl tbody tr:hover{background:#f8faff}
+table.tbl .mono{font-family:monospace;font-size:12px}
+.sort-btn{cursor:pointer;user-select:none}
+.sort-btn:hover{color:var(--bl)}
+.sort-btn.asc::after{content:' ↑'}
+.sort-btn.desc::after{content:' ↓'}
+
+/* Coluna Nome enriquecida */
+.td-nome{min-width:260px}
+.prospect-name{display:block;font-size:13px;font-weight:700;color:#1e293b;line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px;text-transform:uppercase;letter-spacing:0.03em}
+.prospect-phone{font-family:monospace;font-size:11px;color:var(--t2);margin-bottom:3px;display:flex;align-items:center;gap:4px}
+.prospect-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
+.meta-tag,.meta-link,.meta-loc{display:inline-flex;align-items:center;gap:3px;font-size:0.70rem;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap;text-decoration:none}
+.meta-site{color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe}.meta-site:hover{background:#dbeafe}
+.meta-email{color:#0891b2;background:#ecfeff;border:1px solid #a5f3fc;max-width:180px;overflow:hidden;text-overflow:ellipsis}.meta-email:hover{background:#cffafe}
+.meta-tel{color:#0891b2;background:#ecfeff;border:1px solid #a5f3fc}.meta-tel:hover{background:#cffafe}
+.meta-loc{color:#334155;background:#f1f5f9;border:1px solid #cbd5e1;letter-spacing:0.04em;text-transform:uppercase}
+@media(max-width:768px){.col-cat,.col-fonte{display:none}}
+
+/* Pills */
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.pn{background:#e0f2fe;color:#0369a1}
+.pc{background:var(--bls);color:var(--bl)}
+.pq{background:var(--grs);color:var(--gr)}
+.pd{background:var(--rds);color:var(--rd)}
+.pfonte{background:var(--sur2);color:var(--t2);font-size:10px}
+
+/* Stars */
+.stars{color:#f59e0b;font-size:11px;white-space:nowrap}
+
+/* Empty state */
+.empty{text-align:center;padding:60px;color:var(--t3)}
+.empty-ic{font-size:48px;opacity:.2;margin-bottom:12px}
+
+/* Paginação */
+.pag-wrap{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--bdr);flex-wrap:wrap;gap:8px}
+.pag-info{font-size:12px;color:var(--t3);font-weight:600}
+.pag-btns{display:flex;gap:4px}
+
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(15,20,50,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.ov.on{display:flex}
+.mo{background:var(--sur);border-radius:16px;width:100%;max-width:640px;max-height:93vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhd{background:linear-gradient(135deg,var(--bl),var(--pu));color:#fff;padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between}
+.mx{background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.mx:hover{background:rgba(255,255,255,.35)}
+.mbody{padding:18px;display:flex;flex-direction:column;gap:14px}
+.mfoot{padding:12px 18px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;background:var(--sur2);border-radius:0 0 16px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{background:var(--sur2);border-radius:10px;padding:14px}
+.stitle{font-size:12px;font-weight:800;margin-bottom:10px;color:var(--t2)}
+
+/* Toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 16px;border-radius:9px;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.25);animation:tin .25s ease;max-width:320px}
+.tok{background:var(--gr)}.terr{background:var(--rd)}.tinfo{background:var(--bl)}.twarn{background:var(--yw)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tout{from{opacity:1}to{opacity:0;transform:translateY(6px)}}
+
+input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--bl)}
+
+/* Loading spinner */
+.spinner{width:20px;height:20px;border:2px solid var(--bdr);border-top-color:var(--bl);border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .filter-grid{grid-template-columns:1fr 1fr}
+  .fg.wide{grid-column:span 1}
+  .g2{grid-template-columns:1fr}
+}
+/* Geolocation bar */
+.geo-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 14px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);font-size:12px;font-weight:700;color:var(--t2);flex-wrap:wrap}
+.geo-bar .geo-status{display:flex;align-items:center;gap:4px}
+.geo-bar .geo-btn{background:var(--bl);color:#fff;border:none;padding:4px 10px;border-radius:var(--r);cursor:pointer;font-size:11px;font-weight:700}
+.geo-bar .geo-btn:hover{background:var(--blh)}
+
+@media(max-width:480px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .filter-grid{grid-template-columns:1fr}
+}
+
+/* Botão WhatsApp */
+.btn-wa{background:#25D366;color:#fff;border:none;padding:4px 10px;border-radius:var(--r);cursor:pointer;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;transition:.15s;white-space:nowrap}
+.btn-wa:hover:not(:disabled){filter:brightness(.9)}
+.btn-wa:disabled{background:#ccc;cursor:not-allowed;opacity:.6}
+.btn-wa.unverified{border:2px dashed #25D366;background:transparent;color:#25D366}
+.btn-wa.unverified:hover:not(:disabled){background:#25D36610}
+.btn-wa svg{width:14px;height:14px;flex-shrink:0}
+
+/* Modal WhatsApp */
+.wa-modal .mhd{background:linear-gradient(135deg,#25D366,#128C7E)}
+.wa-section{background:var(--sur2);border-radius:10px;padding:14px;margin-bottom:10px}
+.wa-section-title{font-size:12px;font-weight:800;color:var(--t2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.wa-info{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.wa-info .wa-name{font-weight:800;font-size:14px}
+.wa-info .wa-phone{font-family:monospace;font-size:13px;color:var(--t2)}
+.wa-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.wa-badge.verified{background:#d1fae5;color:#059669}
+.wa-badge.unverified{background:#fef3c7;color:#d97706}
+.wa-badge.no-phone{background:var(--rds);color:var(--rd)}
+.wa-tom-group{display:flex;gap:8px;flex-wrap:wrap}
+.wa-tom-group label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;padding:6px 12px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);transition:.15s}
+.wa-tom-group label:hover{border-color:var(--bl)}
+.wa-tom-group input[type=radio]{accent-color:#25D366}
+.wa-tom-group input[type=radio]:checked+span{color:#25D366}
+.wa-msg-box{width:100%;min-height:120px;max-height:250px;resize:vertical;padding:10px;border:1px solid var(--bdr);border-radius:var(--r);font-size:13px;font-family:var(--fn);line-height:1.5;color:var(--t1);background:var(--sur)}
+.wa-msg-box:focus{border-color:#25D366;box-shadow:0 0 0 3px rgba(37,211,102,.15);outline:none}
+.wa-char-count{font-size:11px;color:var(--t3);text-align:right;margin-top:4px}
+.btn-gerar{background:#25D366;color:#fff;border:none;padding:8px 16px;border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn-gerar:hover:not(:disabled){filter:brightness(.9)}
+.btn-gerar:disabled{opacity:.5;cursor:not-allowed}
+.btn-regen{background:var(--sur);border:1px solid var(--bdr);color:var(--t2);padding:8px 16px;border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn-regen:hover:not(:disabled){background:var(--sur2)}
+.btn-enviar-wa{background:#25D366;color:#fff;border:none;padding:10px 20px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn-enviar-wa:hover:not(:disabled){filter:brightness(.9)}
+.btn-enviar-wa:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="mk">📋</div>
+  <span style="font-weight:900;font-size:17px;color:#fff">ZapCRM</span>
+  <span style="color:rgba(255,255,255,.3);font-size:18px">/</span>
+  <span style="color:rgba(255,255,255,.7);font-size:13px;font-weight:700">📋 Gestão de Contatos</span>
+  <button class="tback" onclick="if(window.top!==window&amp;&amp;window.top.go){window.top.go('leadfinder')}else{window.location.href='leads.html'}">🎯 Prospecção</button>
+</div>
+<script>if(window.self!==window.top){document.getElementById('topbar').style.display='none';}</script>
+
+<div id="toasts"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="phdr">
+    <div>
+      <div style="font-size:22px;font-weight:900">📋 Gestão de Contatos</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:2px">Visualize, filtre e exporte todos os seus contatos</div>
+    </div>
+    <button class="btn btn-p" onclick="openLM(null)">＋ Novo Contato</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat active" id="st-all" onclick="setFiltroStatus('',this)">
+      <div class="stat-ic" style="background:var(--bls)">📋</div>
+      <div class="stat-n" id="sn-all">–</div><div class="stat-l">Total</div>
+    </div>
+    <div class="stat" id="st-novo" onclick="setFiltroStatus('novo',this)">
+      <div class="stat-ic" style="background:#e0f2fe">🆕</div>
+      <div class="stat-n" id="sn-novo">–</div><div class="stat-l">Novos</div>
+    </div>
+    <div class="stat" id="st-contatado" onclick="setFiltroStatus('contatado',this)">
+      <div class="stat-ic" style="background:var(--bls)">📞</div>
+      <div class="stat-n" id="sn-contatado">–</div><div class="stat-l">Contatados</div>
+    </div>
+    <div class="stat" id="st-qualificado" onclick="setFiltroStatus('qualificado',this)">
+      <div class="stat-ic" style="background:var(--grs)">✅</div>
+      <div class="stat-n" id="sn-qualificado">–</div><div class="stat-l">Qualificados</div>
+    </div>
+    <div class="stat" id="st-descartado" onclick="setFiltroStatus('descartado',this)">
+      <div class="stat-ic" style="background:var(--sur2)">🚫</div>
+      <div class="stat-n" id="sn-descartado">–</div><div class="stat-l">Descartados</div>
+    </div>
+  </div>
+
+  <!-- Geolocalização -->
+  <div class="geo-bar" id="geo-bar">
+    <span class="geo-status" id="geo-status">📍 Obtendo sua localização...</span>
+    <button class="geo-btn" id="geo-btn" onclick="pedirGeolocalizacao()" style="display:none">📍 Usar GPS</button>
+    <span style="color:var(--t3)">|</span>
+    <input class="fc" id="geo-endereco" placeholder="Ou digite sua cidade/endereço..." style="max-width:260px;padding:4px 10px;font-size:12px"/>
+    <button class="geo-btn" onclick="fixarLocalizacaoManual()">📍 Fixar local</button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filter-card">
+    <div class="filter-title">🔍 Filtros de Pesquisa</div>
+    <div class="filter-grid">
+
+      <div class="fg wide">
+        <label class="fl">Pesquisa geral</label>
+        <input class="fc" id="f-search" placeholder="Nome, telefone, e-mail, cidade..."/>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Status</label>
+        <select class="fc" id="f-status">
+          <option value="">Todos os status</option>
+          <option value="novo">🆕 Novo</option>
+          <option value="contatado">📞 Contatado</option>
+          <option value="qualificado">✅ Qualificado</option>
+          <option value="descartado">🚫 Descartado</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Categoria</label>
+        <select class="fc" id="f-cat">
+          <option value="">Todas categorias</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Fonte</label>
+        <select class="fc" id="f-fonte">
+          <option value="">Todas as fontes</option>
+          <option value="google_places">📍 Google Places</option>
+          <option value="olx">🛒 OLX</option>
+          <option value="manual">✏️ Manual</option>
+          <option value="indicacao">🤝 Indicação</option>
+          <option value="site">🌐 Site</option>
+          <option value="instagram">📸 Instagram</option>
+          <option value="outro">📌 Outro</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Cidade</label>
+        <input class="fc" id="f-cidade" placeholder="Ex: Suzano, São Paulo..."/>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Estado (UF)</label>
+        <input class="fc" id="f-estado" placeholder="Ex: SP, RJ..." maxlength="2"/>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Avaliação mínima ⭐</label>
+        <select class="fc" id="f-avaliacao">
+          <option value="">Qualquer avaliação</option>
+          <option value="1">1+ estrelas</option>
+          <option value="2">2+ estrelas</option>
+          <option value="3">3+ estrelas</option>
+          <option value="4">4+ estrelas</option>
+          <option value="4.5">4.5+ estrelas</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Cadastrado de</label>
+        <input class="fc" id="f-data-de" type="date"/>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Cadastrado até</label>
+        <input class="fc" id="f-data-ate" type="date"/>
+      </div>
+
+      <div class="fg">
+        <label class="fl">📍 Distância</label>
+        <select class="fc" id="f-dist" style="display:none" onchange="carregar(1)">
+          <option value="">Qualquer distância</option>
+          <option value="2">Até 2 km</option>
+          <option value="5">Até 5 km</option>
+          <option value="10">Até 10 km</option>
+          <option value="20">Até 20 km</option>
+          <option value="50">Até 50 km</option>
+          <option value="100">Até 100 km</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="fl">Por página</label>
+        <select class="fc" id="f-perpage" onchange="carregar(1)">
+          <option value="25">25 por página</option>
+          <option value="50" selected>50 por página</option>
+          <option value="100">100 por página</option>
+          <option value="500">Todos (até 500)</option>
+        </select>
+      </div>
+
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-p" onclick="carregar(1)">🔍 Filtrar</button>
+      <button class="btn btn-g" onclick="limparFiltros()">✕ Limpar filtros</button>
+      <span class="filter-active-count" id="filtros-ativos"></span>
+      <span id="loading-indicator" style="display:none"><span class="spinner"></span></span>
+    </div>
+  </div>
+
+  <!-- Barra de ações/exportações -->
+  <div class="action-bar">
+    <span class="sel-count" id="sel-count" style="display:none">0 selecionados</span>
+    <button class="btn btn-rd btn-sm" onclick="deletarSelecionados()" id="btn-del-sel" style="display:none">
+      🗑 Excluir selecionados
+    </button>
+    <button class="btn btn-g btn-sm" onclick="abrirModalMassa()" id="btn-massa-wa" style="display:none">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp em Massa <span id="badge-sel" style="background:#fff;color:#25D366;border-radius:10px;padding:0 6px;font-size:11px;margin-left:4px">0</span>
+    </button>
+    <button class="btn btn-s btn-sm" onclick="exportExcel()" id="btn-excel">
+      📊 Exportar Excel
+    </button>
+    <button class="btn btn-rd btn-sm" onclick="exportPDF()" id="btn-pdf">
+      📄 Exportar PDF
+    </button>
+    <button class="btn btn-g btn-sm" onclick="exportCSV()" id="btn-csv">
+      📥 Exportar CSV
+    </button>
+    <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="chk-head" onchange="toggleAll(this)"/> Selecionar todos
+      </label>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card-wrap">
+    <div class="tw">
+      <table class="tbl" id="leads-tbl">
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" id="chk-head2" onchange="toggleAll(this)"/></th>
+            <th class="sort-btn" data-col="nome" onclick="sortBy('nome')" style="width:auto">Nome</th>
+            <th class="sort-btn col-cat" data-col="categoria" onclick="sortBy('categoria')" style="width:110px">Categoria</th>
+            <th style="width:80px" class="col-fonte">Fonte</th>
+            <th class="sort-btn" data-col="avaliacao" onclick="sortBy('avaliacao')" style="width:90px">Avaliacao</th>
+            <th class="sort-btn" data-col="_distancia" onclick="sortBy('_distancia')" style="width:85px">Dist. (km)</th>
+            <th class="sort-btn" data-col="status" onclick="sortBy('status')" style="width:100px">Status</th>
+            <th style="text-align:right;width:130px">Acoes</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+          <tr><td colspan="8"><div class="empty"><div class="empty-ic">📋</div>Carregando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pag-wrap">
+      <div class="pag-info" id="pag-info">–</div>
+      <div class="pag-btns" id="pag-btns"></div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- MODAL LEAD -->
+<div class="ov" id="m-lead">
+<div class="mo">
+  <div class="mhd">
+    <h2 id="m-lead-title" style="font-size:15px;font-weight:800">🎯 Novo Contato</h2>
+    <button class="mx" onclick="fechar('m-lead')">✕</button>
+  </div>
+  <div class="mbody">
+    <input type="hidden" id="l-id"/>
+    <div class="sec">
+      <div class="stitle">Informações básicas</div>
+      <div class="g2">
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Nome *</label>
+          <input class="fc" id="l-nome" placeholder="Nome da empresa ou pessoa"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Telefone</label>
+          <input class="fc" id="l-tel" placeholder="(11) 99999-9999" type="tel"/>
+        </div>
+        <div class="fg">
+          <label class="fl">E-mail</label>
+          <input class="fc" id="l-email" placeholder="contato@empresa.com" type="email"/>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Endereço (Rua/Logradouro)</label>
+          <input class="fc" id="l-end" placeholder="Rua, Av, Alameda..."/>
+        </div>
+        <div class="fg">
+          <label class="fl">Número</label>
+          <input class="fc" id="l-numero" placeholder="123"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Complemento</label>
+          <input class="fc" id="l-compl" placeholder="Apto, Sala, Bloco..."/>
+        </div>
+        <div class="fg">
+          <label class="fl">Bairro</label>
+          <input class="fc" id="l-bairro" placeholder="Centro"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Cidade</label>
+          <input class="fc" id="l-cidade" placeholder="Suzano"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Estado (UF)</label>
+          <input class="fc" id="l-estado" placeholder="SP" maxlength="2"/>
+        </div>
+        <div class="fg">
+          <label class="fl">CEP</label>
+          <input class="fc" id="l-cep" placeholder="08600-000" maxlength="9"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Categoria</label>
+          <input class="fc" id="l-cat" placeholder="Ex: Construção civil"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Website</label>
+          <input class="fc" id="l-site" placeholder="https://..." type="url"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Status</label>
+          <select class="fc" id="l-status">
+            <option value="novo">🆕 Novo</option>
+            <option value="contatado">📞 Contatado</option>
+            <option value="qualificado">✅ Qualificado</option>
+            <option value="descartado">🚫 Descartado</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Fonte</label>
+          <select class="fc" id="l-fonte">
+            <option value="manual">✏️ Manual</option>
+            <option value="google_places">📍 Google Places</option>
+            <option value="indicacao">🤝 Indicação</option>
+            <option value="site">🌐 Site</option>
+            <option value="instagram">📸 Instagram</option>
+            <option value="outro">📌 Outro</option>
+          </select>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Notas</label>
+          <textarea class="fc" id="l-notas" placeholder="Observações sobre este lead..." style="min-height:70px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Historico (só aparece na edição) -->
+    <div class="sec" id="sec-hist" style="display:none">
+      <div class="stitle">Histórico de Interações</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <select class="fc" id="h-tipo" style="max-width:140px">
+          <option value="nota">📝 Nota</option>
+          <option value="ligacao">📞 Ligação</option>
+          <option value="email">📧 E-mail</option>
+          <option value="whatsapp">💬 WhatsApp</option>
+          <option value="reuniao">🤝 Reunião</option>
+          <option value="outro">📌 Outro</option>
+        </select>
+        <input class="fc" id="h-desc" placeholder="Descreva a interação..." style="flex:1"/>
+        <button class="btn btn-p btn-sm" onclick="addHistorico()">＋</button>
+      </div>
+      <div id="hist-list" style="max-height:200px;overflow-y:auto;font-size:12px"></div>
+    </div>
+
+    <!-- Agendamento -->
+    <div class="sec" id="sec-agenda" style="display:none">
+      <div class="stitle">Agendar Contato</div>
+      <div class="g2">
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Título *</label>
+          <input class="fc" id="ag-title" placeholder="Ex: Ligar para confirmar orçamento"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Data/Hora *</label>
+          <input class="fc" id="ag-data" type="datetime-local"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Tipo</label>
+          <select class="fc" id="ag-tipo">
+            <option value="followup">🔄 Follow-up</option>
+            <option value="call">📞 Ligação</option>
+            <option value="message">💬 Mensagem</option>
+            <option value="task">📋 Tarefa</option>
+            <option value="reminder">⏰ Lembrete</option>
+          </select>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Observação</label>
+          <input class="fc" id="ag-obs" placeholder="Detalhes opcionais..."/>
+        </div>
+      </div>
+      <button class="btn btn-w btn-sm" onclick="agendarContato()" style="margin-top:8px">📅 Agendar</button>
+      <div id="ag-list" style="margin-top:10px;max-height:150px;overflow-y:auto;font-size:12px"></div>
+    </div>
+
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-lead')">Cancelar</button>
+    <button class="btn btn-p" onclick="salvarLead()">💾 Salvar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL WHATSAPP -->
+<div class="ov" id="m-whatsapp">
+<div class="mo wa-modal" style="max-width:580px">
+  <div class="mhd">
+    <h2 style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Iniciar Conversa WhatsApp
+    </h2>
+    <button class="mx" onclick="fechar('m-whatsapp')">&#10005;</button>
+  </div>
+  <div class="mbody" style="gap:10px">
+    <!-- Info do prospect -->
+    <div class="wa-section">
+      <div class="wa-info">
+        <div class="wa-name" id="wa-nome">–</div>
+        <div class="wa-phone" id="wa-phone">–</div>
+        <div id="wa-badge-wrap" style="margin-top:4px"></div>
+      </div>
+    </div>
+
+    <!-- Remetente / Assinatura -->
+    <div class="wa-section">
+      <div class="wa-section-title">&#128100; REMETENTE</div>
+      <div class="fg">
+        <input class="fc" id="wa-remetente" placeholder="Nome | Cargo | Empresa | Telefone" style="font-size:12px"/>
+        <div class="fh">Sera adicionado como assinatura na mensagem</div>
+      </div>
+    </div>
+
+    <!-- Gerador IA -->
+    <div class="wa-section">
+      <div class="wa-section-title">&#128221; GERAR MENSAGEM COM IA</div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="fl">Assunto / Tema</label>
+        <input class="fc" id="wa-assunto" placeholder='ex: "apresentacao de servicos", "parceria comercial"'/>
+      </div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="fl">Tom da mensagem</label>
+        <div class="wa-tom-group">
+          <label><input type="radio" name="wa-tom" value="formal"/><span>Formal</span></label>
+          <label><input type="radio" name="wa-tom" value="amigavel" checked/><span>Amigavel</span></label>
+          <label><input type="radio" name="wa-tom" value="comercial"/><span>Direto/Comercial</span></label>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-gerar" id="wa-btn-gerar" onclick="gerarMensagemIA()">&#10024; Gerar com IA</button>
+        <button class="btn-regen" id="wa-btn-regen" onclick="gerarMensagemIA()" style="display:none">&#128260; Regenerar</button>
+      </div>
+    </div>
+
+    <!-- Mensagem -->
+    <div class="wa-section">
+      <div class="wa-section-title">Mensagem</div>
+      <textarea class="wa-msg-box" id="wa-mensagem" maxlength="1024" placeholder="Digite a mensagem ou gere com IA acima..." oninput="atualizarContador()"></textarea>
+      <div class="wa-char-count">Caracteres: <span id="wa-chars">0</span> / 1024</div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-whatsapp')">Cancelar</button>
+    <button class="btn-enviar-wa" id="wa-btn-enviar" onclick="enviarWhatsApp()" disabled>&#128242; Enviar e Abrir Atendimento</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL WHATSAPP EM MASSA -->
+<div class="ov" id="m-whatsapp-massa">
+<div class="mo wa-modal" style="max-width:620px">
+  <div class="mhd">
+    <h2 style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Envio em Massa — WhatsApp
+    </h2>
+    <span id="massa-info" style="font-size:12px;color:rgba(255,255,255,.8);margin-left:auto"></span>
+    <button class="mx" onclick="fechar('m-whatsapp-massa')">&#10005;</button>
+  </div>
+  <div class="mbody" style="gap:10px">
+    <!-- Aviso de limite -->
+    <div id="massa-aviso" class="wa-section" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px">
+      <span style="font-size:13px;color:#9a3412">&#9888;&#65039; Limite: max 40 envios/dia. Voce ja enviou <strong id="massa-enviados">0</strong> hoje. Serao enviados apenas os primeiros <strong id="massa-restantes">40</strong>.</span>
+    </div>
+
+    <!-- Lista de selecionados -->
+    <div class="wa-section">
+      <div class="wa-section-title">&#128101; CONTATOS SELECIONADOS</div>
+      <div id="massa-lista" style="max-height:120px;overflow-y:auto;font-size:12px;color:#334155;line-height:1.8"></div>
+    </div>
+
+    <!-- Remetente / Assinatura -->
+    <div class="wa-section">
+      <div class="wa-section-title">&#128100; REMETENTE</div>
+      <div class="fg">
+        <input class="fc" id="massa-remetente" placeholder="Nome | Cargo | Empresa | Telefone" style="font-size:12px"/>
+        <div class="fh">Sera adicionado como assinatura em todas as mensagens</div>
+      </div>
+    </div>
+
+    <!-- Gerador IA (mesmo layout do individual) -->
+    <div class="wa-section">
+      <div class="wa-section-title">&#128221; GERAR MENSAGEM COM IA</div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="fl">Assunto / Tema</label>
+        <input class="fc" id="massa-assunto" placeholder='ex: "apresentacao de servicos", "promocao de maio"'/>
+      </div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="fl">Tom da mensagem</label>
+        <div class="wa-tom-group">
+          <label><input type="radio" name="massa-tom" value="formal"/><span>Formal</span></label>
+          <label><input type="radio" name="massa-tom" value="amigavel" checked/><span>Amigavel</span></label>
+          <label><input type="radio" name="massa-tom" value="comercial"/><span>Direto/Comercial</span></label>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-gerar" id="massa-btn-gerar" onclick="gerarMensagemIAMassa()">&#10024; Gerar com IA</button>
+        <button class="btn-regen" id="massa-btn-regen" onclick="gerarMensagemIAMassa()" style="display:none">&#128260; Regenerar</button>
+      </div>
+    </div>
+
+    <!-- Mensagem -->
+    <div class="wa-section">
+      <div class="wa-section-title">Mensagem (use {nome} para personalizar)</div>
+      <textarea class="wa-msg-box" id="massa-mensagem" maxlength="1024" placeholder="Ola {nome}, tudo bem? ..." oninput="massaContador()"></textarea>
+      <div class="wa-char-count">Caracteres: <span id="massa-chars">0</span> / 1024</div>
+    </div>
+
+    <!-- Progresso (aparece durante envio) -->
+    <div id="massa-progresso" style="display:none">
+      <div style="background:#e2e8f0;border-radius:8px;height:20px;overflow:hidden;margin-bottom:6px">
+        <div id="massa-barra" style="height:100%;background:linear-gradient(90deg,#25D366,#128C7E);border-radius:8px;transition:width .3s;width:0%"></div>
+      </div>
+      <div style="font-size:12px;color:#64748b;text-align:center" id="massa-status">Enviando 0 / 0...</div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-whatsapp-massa')">Cancelar</button>
+    <button class="btn-enviar-wa" id="massa-btn-enviar" onclick="enviarMassa()">&#128226; Enviar para Todos Selecionados</button>
+  </div>
+</div>
+</div>
+
+<script>
+var API = '/zap_backend.php/api', TOK = '';
+try { TOK = localStorage.getItem('zc_t') || ''; } catch(e){}
+if (!TOK) { try { var m = document.cookie.match('(^|;)\\s*zc_t\\s*=([^;]+)'); if(m) TOK = m[2].trim(); } catch(e){} }
+if (!TOK) { try { if(window.parent && window.parent !== window) TOK = window.parent.localStorage.getItem('zc_t') || ''; } catch(e){} }
+
+// ── Estado ───────────────────────────────────────────────────────────────────
+var CURRENT_PAGE = 1;
+var TOTAL_PAGES  = 1;
+var TOTAL_ITEMS  = 0;
+var FILTRO_STATUS = '';
+var SORT_COL     = 'created_at';
+var SORT_DIR     = 'desc';
+var ALL_DATA     = []; // cache da página atual para exportação
+var USER_LAT     = parseFloat(localStorage.getItem('user_lat')) || null;
+var USER_LNG     = parseFloat(localStorage.getItem('user_lng')) || null;
+var GEO_READY    = !!(USER_LAT && USER_LNG);
+
+// ── Geolocalização ──────────────────────────────────────────────────────────
+function calcDistancia(lat1, lng1, lat2, lng2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLng = (lng2 - lng1) * Math.PI / 180;
+  var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+    Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
+    Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function formatDist(km) {
+  if (km === null || km === undefined) return null;
+  if (km < 1) return Math.round(km * 1000) + ' m';
+  return km.toFixed(1) + ' km';
+}
+
+function distIcon(km) {
+  if (km === null || km === undefined) return '';
+  if (km <= 5) return '🟢';
+  if (km <= 20) return '🟡';
+  if (km <= 50) return '🟠';
+  return '🔴';
+}
+
+function setGeoReady(lat, lng, label) {
+  USER_LAT = lat;
+  USER_LNG = lng;
+  GEO_READY = true;
+  localStorage.setItem('user_lat', lat);
+  localStorage.setItem('user_lng', lng);
+  if (label) localStorage.setItem('user_geo_label', label);
+  document.getElementById('geo-status').textContent = '📍 ' + (label || lat.toFixed(4) + ', ' + lng.toFixed(4));
+  document.getElementById('f-dist').style.display = '';
+  document.getElementById('geo-btn').style.display = 'inline-block';
+  // Recalcula distâncias na tabela atual
+  carregar(CURRENT_PAGE || 1);
+}
+
+function pedirGeolocalizacao() {
+  if (!navigator.geolocation) {
+    document.getElementById('geo-status').textContent = '📍 Use o campo ao lado para fixar sua localização';
+    document.getElementById('geo-btn').style.display = 'none';
+    return;
+  }
+  document.getElementById('geo-status').textContent = '📍 Obtendo via GPS...';
+  document.getElementById('geo-btn').style.display = 'none';
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var lat = pos.coords.latitude;
+    var lng = pos.coords.longitude;
+    // Reverse geocoding para nome da cidade
+    fetch('https://nominatim.openstreetmap.org/reverse?lat=' + lat + '&lon=' + lng + '&format=json', {headers:{'Accept':'application/json'}})
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var city = (data.address && (data.address.city || data.address.town || data.address.village)) || '';
+        var uf = '';
+        if (data.address && data.address['ISO3166-2-lvl4']) {
+          uf = data.address['ISO3166-2-lvl4'].replace('BR-','');
+        }
+        setGeoReady(lat, lng, city ? city + (uf ? ', ' + uf : '') : null);
+      })
+      .catch(function() {
+        setGeoReady(lat, lng, null);
+      });
+  }, function(err) {
+    if (!GEO_READY) {
+      document.getElementById('geo-status').textContent = '📍 GPS indisponível — digite sua cidade ao lado';
+      document.getElementById('geo-btn').style.display = 'inline-block';
+      document.getElementById('f-dist').style.display = 'none';
+    }
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+}
+
+function fixarLocalizacaoManual() {
+  var endereco = (document.getElementById('geo-endereco').value || '').trim();
+  if (!endereco) { toast('Digite uma cidade ou endereço', 'warn'); return; }
+  document.getElementById('geo-status').textContent = '📍 Buscando "' + endereco + '"...';
+  fetch('https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(endereco) + '&format=json&limit=1&countrycodes=br', {headers:{'Accept':'application/json'}})
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data || !data.length) {
+        toast('Endereço não encontrado. Tente ser mais específico (ex: "Suzano SP")', 'err');
+        document.getElementById('geo-status').textContent = GEO_READY ? '📍 Mantendo localização anterior' : '📍 Não localizado';
+        return;
+      }
+      var lat = parseFloat(data[0].lat);
+      var lng = parseFloat(data[0].lon);
+      var label = data[0].display_name.split(',').slice(0, 2).join(',').trim();
+      setGeoReady(lat, lng, label);
+      document.getElementById('geo-endereco').value = '';
+      toast('📍 Localização fixada: ' + label, 'ok');
+    })
+    .catch(function() {
+      toast('Erro ao buscar endereço', 'err');
+    });
+}
+
+// Enter no campo de endereço
+document.getElementById('geo-endereco').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') fixarLocalizacaoManual();
+});
+
+(function initGeo() {
+  var savedLabel = localStorage.getItem('user_geo_label') || '';
+  if (GEO_READY) {
+    // Já temos coordenadas salvas — usa imediatamente
+    document.getElementById('geo-status').textContent = '📍 ' + (savedLabel || USER_LAT.toFixed(4) + ', ' + USER_LNG.toFixed(4));
+    document.getElementById('f-dist').style.display = '';
+    document.getElementById('geo-btn').style.display = 'inline-block';
+  } else {
+    // Tenta GPS automaticamente
+    pedirGeolocalizacao();
+  }
+})();
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function toast(msg, type) {
+  type = type || 'ok';
+  var cls = {ok:'tok',err:'terr',info:'tinfo',warn:'twarn'}[type] || 'tok';
+  var ico = {ok:'✅',err:'❌',info:'ℹ️',warn:'⚠️'}[type] || '✅';
+  var t = document.createElement('div'); t.className = 'toast ' + cls;
+  t.innerHTML = '<span>' + ico + '</span><span>' + String(msg) + '</span>';
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(function() { t.style.animation = 'tout .25s ease forwards'; setTimeout(function() { t.remove(); }, 250); }, 3500);
+}
+
+function abrir(id) { document.getElementById(id).classList.add('on'); }
+function fechar(id) { document.getElementById(id).classList.remove('on'); }
+// Modais: nao fechar ao clicar no backdrop (prevencao de perda de dados)
+
+var _debTimers = {};
+function debounce(fn, delay) {
+  return function() {
+    var k = fn.name || 'fn';
+    clearTimeout(_debTimers[k]);
+    _debTimers[k] = setTimeout(fn, delay);
+  };
+}
+
+// ── API ────────────────────────────────────────────────────────────────────────
+async function req(method, path, body) {
+  var sep = path.includes('?') ? '&' : '?';
+  var url = API + path + sep + '_token=' + encodeURIComponent(TOK);
+  var opts = { method: method, headers: { 'Authorization': 'Bearer ' + TOK } };
+  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  try {
+    var r = await fetch(url, opts);
+    if (r.status === 401) { (window.top || window).location.href = 'index.html'; return null; }
+    return await r.json();
+  } catch(e) { toast('Erro de conexão', 'err'); return null; }
+}
+
+// ── Coleta parâmetros de filtro ────────────────────────────────────────────────
+function getFiltroParams(page, perPage, tudo) {
+  var search   = (document.getElementById('f-search').value || '').trim();
+  var status   = document.getElementById('f-status').value;
+  var cat      = document.getElementById('f-cat').value;
+  var fonte    = document.getElementById('f-fonte').value;
+  var cidade   = (document.getElementById('f-cidade').value || '').trim();
+  var estado   = (document.getElementById('f-estado').value || '').trim().toUpperCase();
+  var avMin    = document.getElementById('f-avaliacao').value;
+  var dataDe   = document.getElementById('f-data-de').value;
+  var dataAte  = document.getElementById('f-data-ate').value;
+  var pp       = tudo ? 500 : (perPage || parseInt(document.getElementById('f-perpage').value) || 50);
+
+  var p = '?page=' + (page || 1) + '&per_page=' + pp;
+  if (search)  p += '&search='        + encodeURIComponent(search);
+  if (status || FILTRO_STATUS) p += '&status=' + encodeURIComponent(status || FILTRO_STATUS);
+  if (cat)     p += '&categoria='     + encodeURIComponent(cat);
+  if (fonte)   p += '&fonte='         + encodeURIComponent(fonte);
+  if (cidade)  p += '&cidade='        + encodeURIComponent(cidade);
+  if (avMin)   p += '&avaliacao_min=' + encodeURIComponent(avMin);
+  if (dataDe)  p += '&data_de='       + encodeURIComponent(dataDe);
+  if (dataAte) p += '&data_ate='      + encodeURIComponent(dataAte);
+
+  // Filtro de estado (client-side pois o backend não tem)
+  return { params: p, estado: estado };
+}
+
+// ── Carregar leads ─────────────────────────────────────────────────────────────
+async function carregar(pg) {
+  CURRENT_PAGE = pg || 1;
+  var loading = document.getElementById('loading-indicator');
+  loading.style.display = '';
+
+  var fi = getFiltroParams(CURRENT_PAGE);
+  var r = await req('GET', '/leads' + fi.params);
+  loading.style.display = 'none';
+
+  if (!r || !r.success) { toast('Erro ao carregar leads', 'err'); return; }
+
+  var items = r.data || [];
+
+  // Filtro de estado client-side
+  if (fi.estado) items = items.filter(function(l) {
+    return (l.estado || '').toUpperCase() === fi.estado;
+  });
+
+  // Calcular distâncias
+  items.forEach(function(l) {
+    if (GEO_READY && l.lat && l.lng) {
+      l._distancia = calcDistancia(USER_LAT, USER_LNG, parseFloat(l.lat), parseFloat(l.lng));
+    } else {
+      l._distancia = null;
+    }
+  });
+
+  // Filtro de distância client-side
+  var distMax = parseFloat(document.getElementById('f-dist').value) || 0;
+  if (distMax && GEO_READY) {
+    items = items.filter(function(l) {
+      if (!l.lat || !l.lng) return false;
+      return l._distancia !== null && l._distancia <= distMax;
+    });
+  }
+
+  ALL_DATA = items;
+  TOTAL_PAGES = r.pages || 1;
+  TOTAL_ITEMS = r.total || items.length;
+
+  renderTable(items);
+  renderPag(r.total || items.length, r.per_page || 50, CURRENT_PAGE);
+  atualizarFiltrosAtivos();
+  carregarStats();
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────────
+async function carregarStats() {
+  var r = await req('GET', '/leads?page=1&per_page=500');
+  if (!r || !r.success) return;
+  var all = r.data || [];
+  var cnt = { novo:0, contatado:0, qualificado:0, descartado:0 };
+  all.forEach(function(l) { if (cnt[l.status] !== undefined) cnt[l.status]++; });
+  setEl('sn-all',        all.length);
+  setEl('sn-novo',       cnt.novo);
+  setEl('sn-contatado',  cnt.contatado);
+  setEl('sn-qualificado',cnt.qualificado);
+  setEl('sn-descartado', cnt.descartado);
+
+  // Preenche categorias únicas
+  var cats = [...new Set(all.map(function(l) { return l.categoria; }).filter(Boolean))].sort();
+  var sel = document.getElementById('f-cat');
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">Todas categorias</option>'
+    + cats.map(function(c) {
+        return '<option value="' + esc(c) + '"' + (cur === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+      }).join('');
+}
+
+function setEl(id, v) { var e = document.getElementById(id); if(e) e.textContent = v; }
+
+function setFiltroStatus(status, btn) {
+  FILTRO_STATUS = status;
+  document.querySelectorAll('.stat').forEach(function(s) { s.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  document.getElementById('f-status').value = status;
+  carregar(1);
+}
+
+// ── Filtros ativos badge ───────────────────────────────────────────────────────
+function atualizarFiltrosAtivos() {
+  var count = 0;
+  ['f-search','f-status','f-cat','f-fonte','f-cidade','f-estado','f-avaliacao','f-data-de','f-data-ate'].forEach(function(id) {
+    var e = document.getElementById(id);
+    if (e && e.value && e.value.trim()) count++;
+  });
+  var el = document.getElementById('filtros-ativos');
+  if (count > 0) {
+    el.textContent = count + ' filtro(s) ativo(s)';
+    el.style.display = '';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function limparFiltros() {
+  ['f-search','f-cidade','f-estado','f-data-de','f-data-ate'].forEach(function(id) {
+    var e = document.getElementById(id); if(e) e.value = '';
+  });
+  ['f-status','f-cat','f-fonte','f-avaliacao','f-dist'].forEach(function(id) {
+    var e = document.getElementById(id); if(e) e.value = '';
+  });
+  FILTRO_STATUS = '';
+  document.querySelectorAll('.stat').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('st-all').classList.add('active');
+  carregar(1);
+}
+
+// ── Ordenação ─────────────────────────────────────────────────────────────────
+function sortBy(col) {
+  if (SORT_COL === col) {
+    SORT_DIR = SORT_DIR === 'asc' ? 'desc' : 'asc';
+  } else {
+    SORT_COL = col; SORT_DIR = 'asc';
+  }
+  // Atualiza visual das colunas
+  document.querySelectorAll('.sort-btn').forEach(function(th) {
+    th.classList.remove('asc','desc');
+    if (th.dataset.col === SORT_COL) th.classList.add(SORT_DIR);
+  });
+  // Ordena os dados em cache
+  ALL_DATA.sort(function(a, b) {
+    if (SORT_COL === '_distancia') {
+      var da = (a._distancia !== null && a._distancia !== undefined) ? a._distancia : 999999;
+      var db = (b._distancia !== null && b._distancia !== undefined) ? b._distancia : 999999;
+      return SORT_DIR === 'asc' ? da - db : db - da;
+    }
+    var va = a[SORT_COL] || '', vb = b[SORT_COL] || '';
+    if (typeof va === 'number' || typeof vb === 'number') {
+      va = parseFloat(va) || 0; vb = parseFloat(vb) || 0;
+    } else {
+      va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+    }
+    if (va < vb) return SORT_DIR === 'asc' ? -1 : 1;
+    if (va > vb) return SORT_DIR === 'asc' ? 1 : -1;
+    return 0;
+  });
+  renderTable(ALL_DATA);
+}
+
+// ── Render tabela ──────────────────────────────────────────────────────────────
+var STATUS_LABEL = { novo:'🆕 Novo', contatado:'📞 Contatado', qualificado:'✅ Qualificado', descartado:'🚫 Descartado' };
+var STATUS_CLS   = { novo:'pn', contatado:'pc', qualificado:'pq', descartado:'pd' };
+var FONTE_LABEL  = { google_places:'📍 Google', olx:'🛒 OLX', manual:'✏️ Manual', indicacao:'🤝 Indicação', site:'🌐 Site', instagram:'📸 Instagram', outro:'📌 Outro' };
+
+function renderTable(items) {
+  var tbody = document.getElementById('leads-tbody');
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-ic">📋</div>Nenhum contato encontrado.<br>'
+      + '<span style="font-size:12px">Ajuste os filtros ou use a Prospecção para buscar novos contatos.</span></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = items.map(function(l) {
+    // Avaliacao compacta
+    var stars = l.avaliacao
+      ? '<span style="color:#f59e0b;font-size:12px">★</span><span style="font-size:12px;font-weight:700">' + parseFloat(l.avaliacao).toFixed(1) + '</span>'
+        + '<span style="font-size:10px;color:var(--t3);margin-left:1px">(' + (l.total_avaliacoes||0) + ')</span>'
+      : '<span style="color:var(--t3)">–</span>';
+
+    var fonteLabel = FONTE_LABEL[l.fonte] || esc(l.fonte || '–');
+
+    // Distancia compacta
+    var distHtml;
+    if (l._distancia !== null && l._distancia !== undefined) {
+      distHtml = '<span style="font-size:12px;color:var(--t2)">' + distIcon(l._distancia) + ' ' + formatDist(l._distancia) + '</span>';
+    } else if (!GEO_READY) {
+      distHtml = '<span style="color:var(--t3);cursor:help;font-size:11px" title="Ative a localização">?</span>';
+    } else {
+      distHtml = '<span style="color:var(--t3)">–</span>';
+    }
+
+    // === Coluna NOME enriquecida ===
+    var nomeHtml = '<td class="td-nome">';
+    // Linha 1: Nome
+    nomeHtml += '<span class="prospect-name" title="' + esc(l.nome) + '">' + esc(l.nome) + '</span>';
+    // Linha 2: Telefone
+    if (l.telefone) {
+      nomeHtml += '<div class="prospect-phone"><a href="tel:' + esc(l.telefone) + '" style="color:inherit;text-decoration:none">📞 ' + esc(l.telefone) + '</a></div>';
+    }
+    // Linha 3: Meta-links (site, email, localização)
+    var metas = '';
+    if (l.website) {
+      metas += '<a href="' + esc(l.website) + '" target="_blank" class="meta-tag meta-site" title="' + esc(l.website) + '"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> site</a>';
+    }
+    if (l.email) {
+      var emailShort = l.email.length > 20 ? l.email.substring(0,20) + '…' : l.email;
+      metas += '<a href="mailto:' + esc(l.email) + '" class="meta-tag meta-email" title="' + esc(l.email) + '"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg> ' + esc(emailShort) + '</a>';
+    }
+    if (l.telefone) {
+      metas += '<a href="tel:' + esc(l.telefone.replace(/\D/g,'')) + '" class="meta-tag meta-tel"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.1a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> tel</a>';
+    }
+    var locParts = [];
+    if (l.bairro) locParts.push(l.bairro.toUpperCase());
+    if (l.cidade) locParts.push(l.cidade.toUpperCase());
+    var loc = locParts.join(', ');
+    if (l.estado) loc += (loc ? ' - ' : '') + l.estado.toUpperCase();
+    if (loc) {
+      metas += '<span class="meta-loc"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + '</span>';
+    }
+    if (metas) nomeHtml += '<div class="prospect-meta">' + metas + '</div>';
+    nomeHtml += '</td>';
+
+    return '<tr>'
+      + '<td><input type="checkbox" class="chk-lead" value="' + l.id + '" onchange="atualizarSelecao()"/></td>'
+      + nomeHtml
+      + '<td class="col-cat" style="font-size:11px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(l.categoria||'') + '">' + esc(l.categoria || '–') + '</td>'
+      + '<td class="col-fonte"><span class="pill pfonte">' + fonteLabel + '</span></td>'
+      + '<td style="white-space:nowrap">' + stars + '</td>'
+      + '<td style="text-align:right">' + distHtml + '</td>'
+      + '<td><span class="pill ' + (STATUS_CLS[l.status] || 'pn') + '">' + (STATUS_LABEL[l.status] || esc(l.status)) + '</span></td>'
+      + '<td style="text-align:right;white-space:nowrap">'
+        + btnWhatsApp(l)
+        + '<button class="btn btn-g btn-xs" onclick="openLM(' + l.id + ')" title="Editar" style="margin-right:3px">✏️</button>'
+        + '<button class="btn btn-xs" onclick="mudarStatus(' + l.id + ',\'' + esc(l.status) + '\')" title="Mudar status" style="background:var(--yws);color:var(--yw)">🔄</button> '
+        + '<button class="btn btn-xs" onclick="deletarLead(' + l.id + ',\'' + esc(l.nome).replace(/'/g,"\\'") + '\')" title="Excluir" style="background:var(--rds);color:var(--rd)">🗑</button>'
+      + '</td></tr>';
+  }).join('');
+}
+
+function renderPag(total, perPage, page) {
+  var pages = Math.max(1, Math.ceil(total / perPage));
+  TOTAL_PAGES = pages;
+  var ini = (page - 1) * perPage + 1;
+  var fim = Math.min(page * perPage, total);
+  setEl('pag-info', 'Exibindo ' + ini + '–' + fim + ' de ' + total + ' leads');
+
+  var btns = document.getElementById('pag-btns');
+  if (pages <= 1) { btns.innerHTML = ''; return; }
+
+  var h = '';
+  // Botão anterior
+  h += '<button class="btn btn-sm btn-g" onclick="carregar(' + (page-1) + ')" ' + (page===1?'disabled':'') + '>‹</button>';
+
+  // Páginas
+  var start = Math.max(1, page - 2);
+  var end   = Math.min(pages, page + 2);
+  if (start > 1) h += '<button class="btn btn-sm btn-g" onclick="carregar(1)">1</button>' + (start > 2 ? '<span style="padding:4px;color:var(--t3)">…</span>' : '');
+  for (var p = start; p <= end; p++) {
+    h += '<button class="btn btn-sm ' + (p === page ? 'btn-p' : 'btn-g') + '" onclick="carregar(' + p + ')">' + p + '</button>';
+  }
+  if (end < pages) h += (end < pages-1 ? '<span style="padding:4px;color:var(--t3)">…</span>' : '') + '<button class="btn btn-sm btn-g" onclick="carregar(' + pages + ')">' + pages + '</button>';
+  // Botão próximo
+  h += '<button class="btn btn-sm btn-g" onclick="carregar(' + (page+1) + ')" ' + (page===pages?'disabled':'') + '>›</button>';
+
+  btns.innerHTML = h;
+}
+
+// ── Seleção ────────────────────────────────────────────────────────────────────
+function toggleAll(cb) {
+  document.querySelectorAll('.chk-lead').forEach(function(c) { c.checked = cb.checked; });
+  document.getElementById('chk-head').checked  = cb.checked;
+  document.getElementById('chk-head2').checked = cb.checked;
+  atualizarSelecao();
+}
+
+function atualizarSelecao() {
+  var selecionados = document.querySelectorAll('.chk-lead:checked').length;
+  var el = document.getElementById('sel-count');
+  var btnDel = document.getElementById('btn-del-sel');
+  var btnMassa = document.getElementById('btn-massa-wa');
+  if (selecionados > 0) {
+    el.textContent = selecionados + ' selecionado(s)';
+    el.style.display = '';
+    btnDel.style.display = '';
+    btnMassa.style.display = '';
+    document.getElementById('badge-sel').textContent = selecionados;
+  } else {
+    el.style.display = 'none';
+    btnDel.style.display = 'none';
+    btnMassa.style.display = 'none';
+  }
+}
+
+function getSelected() {
+  return Array.from(document.querySelectorAll('.chk-lead:checked')).map(function(c) { return parseInt(c.value); });
+}
+
+// ── Mudar status rápido ────────────────────────────────────────────────────────
+function mudarStatus(id, statusAtual) {
+  var ordem = ['novo','contatado','qualificado','descartado'];
+  var idx = ordem.indexOf(statusAtual);
+  var proximo = ordem[(idx + 1) % ordem.length];
+  req('PUT', '/leads/' + id, { status: proximo }).then(function(r) {
+    if (r && r.success) {
+      toast('Status → ' + STATUS_LABEL[proximo], 'ok');
+      carregar(CURRENT_PAGE);
+    } else {
+      toast('Erro ao atualizar', 'err');
+    }
+  });
+}
+
+// ── Modal lead ─────────────────────────────────────────────────────────────────
+async function openLM(id) {
+  document.getElementById('m-lead-title').textContent = id ? '✏️ Editar Contato' : '🎯 Novo Contato';
+  document.getElementById('l-id').value = id || '';
+  ['l-nome','l-tel','l-email','l-cidade','l-estado','l-end','l-numero','l-compl','l-bairro','l-cep','l-cat','l-site','l-notas'].forEach(function(i) {
+    var e = document.getElementById(i); if(e) e.value = '';
+  });
+  document.getElementById('sec-hist').style.display = 'none';
+  document.getElementById('sec-agenda').style.display = 'none';
+  document.getElementById('l-status').value = 'novo';
+  document.getElementById('l-fonte').value  = 'manual';
+
+  if (id) {
+    var r2 = await req('GET', '/leads?page=1&per_page=500');
+    var lead = r2 && r2.data ? r2.data.find(function(l) { return l.id == id; }) : null;
+    if (lead) {
+      var sv = function(eid, v) { var e = document.getElementById(eid); if(e) e.value = v || ''; };
+      sv('l-nome', lead.nome); sv('l-tel', lead.telefone); sv('l-email', lead.email);
+      sv('l-cidade', lead.cidade); sv('l-estado', lead.estado); sv('l-end', lead.endereco);
+      sv('l-numero', lead.numero); sv('l-compl', lead.complemento); sv('l-bairro', lead.bairro); sv('l-cep', lead.cep);
+      sv('l-cat', lead.categoria); sv('l-site', lead.website); sv('l-notas', lead.notas);
+      document.getElementById('sec-hist').style.display = '';
+      document.getElementById('sec-agenda').style.display = '';
+      carregarHistorico(id);
+      carregarAgendamentos(id);
+      document.getElementById('l-status').value = lead.status || 'novo';
+      document.getElementById('l-fonte').value  = lead.fonte  || 'manual';
+    }
+  }
+  abrir('m-lead');
+}
+
+async function salvarLead() {
+  var nome = (document.getElementById('l-nome').value || '').trim();
+  if (!nome) { toast('Nome é obrigatório', 'err'); return; }
+  var id  = document.getElementById('l-id').value;
+  var tel = (document.getElementById('l-tel').value || '').trim();
+  var gv  = function(eid) { var e = document.getElementById(eid); return e ? e.value.trim() : ''; };
+
+  // Verificação de duplicata apenas em novo cadastro
+  if (!id) {
+    var dup = await req('GET', '/leads?page=1&per_page=500&search=' + encodeURIComponent(nome));
+    if (dup && dup.data && dup.data.length) {
+      var existe = dup.data.find(function(l) {
+        var mesmoNome = l.nome.toLowerCase().trim() === nome.toLowerCase();
+        var mesmoTel  = tel && l.telefone && l.telefone.replace(/\D/g,'') === tel.replace(/\D/g,'');
+        return mesmoNome || mesmoTel;
+      });
+      if (existe) {
+        if (!confirm('Já existe um lead com nome ou telefone parecido ("' + existe.nome + '"). Deseja salvar mesmo assim?')) return;
+      }
+    }
+  }
+
+  var body = {
+    nome: nome, telefone: tel, email: gv('l-email'),
+    cidade: gv('l-cidade'), estado: gv('l-estado'), endereco: gv('l-end'),
+    numero: gv('l-numero'), complemento: gv('l-compl'), bairro: gv('l-bairro'), cep: gv('l-cep'),
+    categoria: gv('l-cat'), website: gv('l-site'), notas: gv('l-notas'),
+    status: document.getElementById('l-status').value,
+    fonte:  document.getElementById('l-fonte').value,
+  };
+  var r = id ? await req('PUT', '/leads/' + id, body) : await req('POST', '/leads', body);
+  if (r && r.success) {
+    toast(id ? 'Lead atualizado!' : 'Lead criado!', 'ok');
+    fechar('m-lead');
+    carregar(CURRENT_PAGE);
+  } else {
+    toast((r && r.error) || 'Erro ao salvar', 'err');
+  }
+}
+
+async function deletarLead(id, nome) {
+  if (!confirm('Excluir o lead "' + nome + '"?')) return;
+  var r = await req('DELETE', '/leads/' + id);
+  if (r && r.success) { toast('Lead excluído', 'ok'); carregar(CURRENT_PAGE); }
+  else toast((r && r.error) || 'Erro', 'err');
+}
+
+async function deletarSelecionados() {
+  var ids = getSelected();
+  if (!ids.length) { toast('Nenhum contato selecionado', 'warn'); return; }
+  if (!confirm('Excluir ' + ids.length + ' contato(s) selecionado(s)? Esta ação não pode ser desfeita.')) return;
+  var r = await req('POST', '/leads/bulk-delete', { ids: ids });
+  if (r && r.success) {
+    toast(r.message || (r.data.deleted + ' contato(s) excluído(s)'), 'ok');
+    carregar(CURRENT_PAGE);
+  } else {
+    toast((r && r.error) || 'Erro ao excluir', 'err');
+  }
+}
+
+// ── Buscar TODOS para exportação ───────────────────────────────────────────────
+async function buscarTodosParaExport() {
+  var fi = getFiltroParams(1, 500, true);
+  var r  = await req('GET', '/leads' + fi.params);
+  if (!r || !r.success || !r.data || !r.data.length) {
+    toast('Nenhum lead para exportar', 'warn');
+    return null;
+  }
+  var items = r.data;
+  if (fi.estado) items = items.filter(function(l) {
+    return (l.estado || '').toUpperCase() === fi.estado;
+  });
+  return items;
+}
+
+function dadosParaTabela(items) {
+  return items.map(function(l) {
+    return [
+      l.nome || '',
+      l.telefone || '',
+      l.email || '',
+      l.cidade || '',
+      l.estado || '',
+      l.endereco || '',
+      l.categoria || '',
+      l.website || '',
+      l.avaliacao != null ? parseFloat(l.avaliacao).toFixed(1) : '',
+      l.total_avaliacoes || 0,
+      STATUS_LABEL[l.status] || l.status || '',
+      FONTE_LABEL[l.fonte] || l.fonte || '',
+      l.notas || '',
+      l.created_at ? l.created_at.substring(0,10) : '',
+    ];
+  });
+}
+
+var CABECALHO = ['Nome','Telefone','E-mail','Cidade','Estado','Endereço','Categoria','Website','Avaliação','Total Avaliações','Status','Fonte','Notas','Cadastrado em'];
+
+// ── Exportar Excel ─────────────────────────────────────────────────────────────
+async function exportExcel() {
+  toast('Preparando Excel...', 'info');
+  var items = await buscarTodosParaExport();
+  if (!items) return;
+
+  var rows = [CABECALHO].concat(dadosParaTabela(items));
+  var wb   = XLSX.utils.book_new();
+  var ws   = XLSX.utils.aoa_to_sheet(rows);
+
+  // Larguras das colunas
+  ws['!cols'] = [
+    {wch:30},{wch:18},{wch:28},{wch:16},{wch:8},{wch:35},
+    {wch:20},{wch:30},{wch:10},{wch:14},{wch:14},{wch:14},{wch:30},{wch:14}
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Leads');
+  var nome = 'leads_' + new Date().toISOString().slice(0,10) + '.xlsx';
+  XLSX.writeFile(wb, nome);
+  toast('Excel exportado: ' + items.length + ' leads', 'ok');
+}
+
+// ── Exportar PDF ───────────────────────────────────────────────────────────────
+async function exportPDF() {
+  toast('Preparando PDF...', 'info');
+  var items = await buscarTodosParaExport();
+  if (!items) return;
+
+  var { jsPDF } = window.jspdf;
+  var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  // Cabeçalho
+  doc.setFillColor(30, 45, 82);
+  doc.rect(0, 0, 297, 18, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(14);
+  doc.setFont('helvetica','bold');
+  doc.text('ZapCRM — Gestão de Leads', 10, 12);
+  doc.setFontSize(9);
+  doc.setFont('helvetica','normal');
+  doc.text('Exportado em ' + new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR'), 220, 12);
+
+  // Tabela (colunas reduzidas para caber no PDF)
+  var cols = ['Nome','Telefone','Cidade/UF','Categoria','Avaliação','Status','Fonte','Cadastrado'];
+  var rows = items.map(function(l) {
+    return [
+      l.nome || '',
+      l.telefone || '',
+      [(l.cidade||''), (l.estado||'')].filter(Boolean).join(' - '),
+      l.categoria || '',
+      l.avaliacao != null ? '★ ' + parseFloat(l.avaliacao).toFixed(1) : '',
+      (STATUS_LABEL[l.status] || l.status || '').replace(/[^\w\s]/gi,'').trim(),
+      (FONTE_LABEL[l.fonte] || l.fonte || '').replace(/[^\w\s]/gi,'').trim(),
+      l.created_at ? l.created_at.substring(0,10).split('-').reverse().join('/') : '',
+    ];
+  });
+
+  doc.autoTable({
+    head: [cols],
+    body: rows,
+    startY: 22,
+    styles: { fontSize: 8, cellPadding: 2.5, font: 'helvetica' },
+    headStyles: { fillColor: [26, 108, 246], textColor: 255, fontStyle: 'bold', fontSize: 8.5 },
+    alternateRowStyles: { fillColor: [244, 246, 251] },
+    columnStyles: {
+      0: { cellWidth: 48 },
+      1: { cellWidth: 28, font: 'courier' },
+      2: { cellWidth: 28 },
+      3: { cellWidth: 32 },
+      4: { cellWidth: 18, halign: 'center' },
+      5: { cellWidth: 22, halign: 'center' },
+      6: { cellWidth: 22, halign: 'center' },
+      7: { cellWidth: 20, halign: 'center' },
+    },
+    margin: { top: 22, left: 10, right: 10 },
+    didDrawPage: function(data) {
+      // Rodapé com número de página
+      var pageCount = doc.internal.getNumberOfPages();
+      doc.setFontSize(8);
+      doc.setTextColor(148,163,184);
+      doc.text('Página ' + data.pageNumber + ' de ' + pageCount + '  •  ZapCRM Prospecção', 10, doc.internal.pageSize.height - 5);
+    }
+  });
+
+  doc.save('leads_' + new Date().toISOString().slice(0,10) + '.pdf');
+  toast('PDF exportado: ' + items.length + ' leads', 'ok');
+}
+
+// ── Exportar CSV ───────────────────────────────────────────────────────────────
+async function exportCSV() {
+  toast('Preparando CSV...', 'info');
+  var items = await buscarTodosParaExport();
+  if (!items) return;
+
+  var rows = [CABECALHO].concat(dadosParaTabela(items));
+  var csv  = rows.map(function(row) {
+    return row.map(function(v) {
+      return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
+    }).join(';');
+  }).join('\r\n');
+
+  var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  var a    = document.createElement('a');
+  a.href   = URL.createObjectURL(blob);
+  a.download = 'leads_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  toast('CSV exportado: ' + items.length + ' leads', 'ok');
+}
+
+// ── Historico de leads ───────────────────────────────────────────────────────
+var HIST_TIPO_LABEL = {nota:'📝 Nota',ligacao:'📞 Ligação',email:'📧 E-mail',whatsapp:'💬 WhatsApp',reuniao:'🤝 Reunião',outro:'📌 Outro'};
+
+async function carregarHistorico(leadId) {
+  var r = await req('GET', '/leads/' + leadId + '/historicos');
+  var el = document.getElementById('hist-list');
+  if (!r || !r.success || !r.data || !r.data.length) {
+    el.innerHTML = '<div style="color:var(--t3);padding:8px;text-align:center">Nenhum histórico ainda.</div>';
+    return;
+  }
+  el.innerHTML = r.data.map(function(h) {
+    var dt = h.created_at ? h.created_at.substring(0,16).replace('T',' ') : '';
+    var usr = h.user_name ? ' por ' + esc(h.user_name) : '';
+    return '<div style="padding:6px 8px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:flex-start">'
+      + '<div><span style="font-weight:700">' + (HIST_TIPO_LABEL[h.tipo] || h.tipo) + '</span> '
+      + esc(h.descricao)
+      + '<div style="font-size:10px;color:var(--t3);margin-top:2px">' + dt + usr + '</div></div>'
+      + '<button onclick="delHistorico(' + h.lead_id + ',' + h.id + ')" style="background:none;border:none;cursor:pointer;color:var(--rd);font-size:11px" title="Excluir">✕</button>'
+      + '</div>';
+  }).join('');
+}
+
+async function addHistorico() {
+  var leadId = document.getElementById('l-id').value;
+  if (!leadId) return;
+  var desc = (document.getElementById('h-desc').value || '').trim();
+  if (!desc) { toast('Descreva a interação', 'warn'); return; }
+  var tipo = document.getElementById('h-tipo').value;
+  var r = await req('POST', '/leads/' + leadId + '/historicos', { descricao: desc, tipo: tipo });
+  if (r && r.success) {
+    document.getElementById('h-desc').value = '';
+    toast('Histórico adicionado', 'ok');
+    carregarHistorico(leadId);
+  } else {
+    toast((r && r.error) || 'Erro', 'err');
+  }
+}
+
+async function delHistorico(leadId, hid) {
+  if (!confirm('Excluir este registro?')) return;
+  var r = await req('DELETE', '/leads/' + leadId + '/historicos/' + hid);
+  if (r && r.success) { toast('Removido', 'ok'); carregarHistorico(leadId); }
+  else toast('Erro', 'err');
+}
+
+async function agendarContato() {
+  var leadId = document.getElementById('l-id').value;
+  if (!leadId) return;
+  var title = (document.getElementById('ag-title').value || '').trim();
+  var data  = document.getElementById('ag-data').value;
+  if (!title || !data) { toast('Título e data são obrigatórios', 'warn'); return; }
+  var r = await req('POST', '/leads/' + leadId + '/agendar', {
+    title: title,
+    scheduled_at: data,
+    type: document.getElementById('ag-tipo').value,
+    description: (document.getElementById('ag-obs').value || '').trim()
+  });
+  if (r && r.success) {
+    document.getElementById('ag-title').value = '';
+    document.getElementById('ag-data').value = '';
+    document.getElementById('ag-obs').value = '';
+    toast('Contato agendado!', 'ok');
+    carregarHistorico(leadId);
+    carregarAgendamentos(leadId);
+  } else {
+    toast((r && r.error) || 'Erro', 'err');
+  }
+}
+
+async function carregarAgendamentos(leadId) {
+  var r = await req('GET', '/leads/' + leadId + '/agendamentos');
+  var el = document.getElementById('ag-list');
+  if (!r || !r.success || !r.data || !r.data.length) {
+    el.innerHTML = '<div style="color:var(--t3);padding:8px;text-align:center">Nenhum agendamento.</div>';
+    return;
+  }
+  el.innerHTML = r.data.map(function(s) {
+    var dt = s.scheduled_at ? s.scheduled_at.substring(0,16).replace('T',' ') : '';
+    var tipo = {followup:'🔄',call:'📞',message:'💬',task:'📋',reminder:'⏰'}[s.type] || '📌';
+    return '<div style="padding:6px 8px;border-bottom:1px solid var(--bdr)">'
+      + '<span style="font-weight:700">' + tipo + ' ' + esc(s.title) + '</span>'
+      + '<div style="font-size:10px;color:var(--t3);margin-top:2px">📅 ' + dt + (s.description ? ' — ' + esc(s.description) : '') + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+// ── Enter para filtrar ─────────────────────────────────────────────────────────
+['f-search','f-cidade','f-estado'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener('keydown', function(e) { if (e.key === 'Enter') carregar(1); });
+});
+['f-status','f-cat','f-fonte','f-avaliacao','f-data-de','f-data-ate'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener('change', function() { carregar(1); });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// WHATSAPP — Botão, Modal, Geração IA, Envio
+// ══════════════════════════════════════════════════════════════════════════════
+
+var WA_LEAD = null; // lead atualmente no modal
+var WA_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+
+function btnWhatsApp(l) {
+  var phone = (l.telefone || '').replace(/\D/g, '');
+  if (!phone) {
+    return '<button class="btn-wa" disabled title="Sem telefone" style="margin-right:3px">' + WA_SVG + '</button>';
+  }
+  var cls = 'btn-wa';
+  var tip = 'WhatsApp nao verificado';
+  if (l.whatsapp_verified === 1 || l.whatsapp_verified === '1') {
+    tip = 'WhatsApp ativo';
+  } else if (l.whatsapp_verified === 0 || l.whatsapp_verified === '0') {
+    cls += ' unverified';
+    tip = 'Nao e WhatsApp';
+  } else {
+    cls += ' unverified';
+  }
+  return '<button class="' + cls + '" onclick="abrirWhatsApp(' + l.id + ')" title="' + tip + '" style="margin-right:3px">' + WA_SVG + '</button>';
+}
+
+function abrirWhatsApp(leadId) {
+  // Busca o lead nos dados carregados
+  var l = ALL_DATA.find(function(x) { return x.id === leadId || x.id === String(leadId); });
+  if (!l) { toast('Lead nao encontrado', 'err'); return; }
+  WA_LEAD = l;
+
+  var phone = (l.telefone || '').replace(/\D/g, '');
+  var phoneFormatado = l.telefone || '–';
+
+  document.getElementById('wa-nome').textContent = l.nome || '–';
+  document.getElementById('wa-phone').textContent = phoneFormatado;
+
+  // Badge de verificacao
+  var badgeWrap = document.getElementById('wa-badge-wrap');
+  if (!phone) {
+    badgeWrap.innerHTML = '<span class="wa-badge no-phone">Sem telefone</span>';
+  } else if (l.whatsapp_verified === 1 || l.whatsapp_verified === '1') {
+    badgeWrap.innerHTML = '<span class="wa-badge verified">&#9989; WhatsApp verificado</span>';
+  } else {
+    badgeWrap.innerHTML = '<span class="wa-badge unverified">&#9888;&#65039; WhatsApp nao verificado</span>';
+    // Verificar automaticamente em background
+    checkWhatsApp(leadId, phone);
+  }
+
+  // Reset campos
+  document.getElementById('wa-assunto').value = '';
+  document.getElementById('wa-mensagem').value = '';
+  document.getElementById('wa-chars').textContent = '0';
+  document.getElementById('wa-btn-regen').style.display = 'none';
+  document.getElementById('wa-btn-enviar').disabled = true;
+  document.querySelectorAll('input[name="wa-tom"]').forEach(function(r) { r.checked = r.value === 'amigavel'; });
+
+  // Preenche remetente com dados do usuario logado
+  if (!document.getElementById('wa-remetente').value) {
+    var usr = null;
+    try { usr = JSON.parse(localStorage.getItem('zc_u') || 'null'); } catch(e){}
+    if (!usr) try { usr = JSON.parse(window.parent.localStorage.getItem('zc_u') || 'null'); } catch(e){}
+    if (usr) {
+      var parts = [usr.name];
+      if (usr.cargo) parts.push(usr.cargo);
+      if (usr.empresa) parts.push(usr.empresa);
+      if (usr.telefone) parts.push(usr.telefone);
+      document.getElementById('wa-remetente').value = parts.join(' | ');
+    }
+  }
+
+  abrir('m-whatsapp');
+}
+
+async function checkWhatsApp(leadId, phone) {
+  var r = await req('POST', '/leads/check-whatsapp', { lead_id: leadId, phone: phone });
+  if (!r || !r.success) return;
+  var d = r.data;
+  var badgeWrap = document.getElementById('wa-badge-wrap');
+  if (d.verified === true) {
+    badgeWrap.innerHTML = '<span class="wa-badge verified">&#9989; WhatsApp verificado</span>';
+    // Atualiza nos dados locais
+    if (WA_LEAD) WA_LEAD.whatsapp_verified = 1;
+  } else if (d.verified === false) {
+    badgeWrap.innerHTML = '<span class="wa-badge unverified">&#10060; Numero nao tem WhatsApp</span>';
+    if (WA_LEAD) WA_LEAD.whatsapp_verified = 0;
+  }
+  // Se status = unverified, mantem como estava
+}
+
+function atualizarContador() {
+  var txt = document.getElementById('wa-mensagem').value;
+  document.getElementById('wa-chars').textContent = txt.length;
+  document.getElementById('wa-btn-enviar').disabled = txt.trim().length === 0;
+}
+
+async function gerarMensagemIA() {
+  if (!WA_LEAD) return;
+  var assunto = document.getElementById('wa-assunto').value.trim();
+  if (!assunto) { toast('Preencha o assunto/tema da mensagem', 'warn'); document.getElementById('wa-assunto').focus(); return; }
+
+  var tom = 'amigavel';
+  document.querySelectorAll('input[name="wa-tom"]').forEach(function(r) { if (r.checked) tom = r.value; });
+
+  var btnG = document.getElementById('wa-btn-gerar');
+  var btnR = document.getElementById('wa-btn-regen');
+  btnG.disabled = true;
+  btnR.disabled = true;
+  btnG.innerHTML = '<span class="spinner"></span> Gerando...';
+
+  var r = await req('POST', '/ia/gerar-mensagem-whatsapp', {
+    prospect_nome: WA_LEAD.nome || '',
+    prospect_categoria: WA_LEAD.categoria || '',
+    prospect_cidade: WA_LEAD.cidade || '',
+    remetente: (document.getElementById('wa-remetente').value || '').trim(),
+    assunto: assunto,
+    tom: tom
+  });
+
+  btnG.innerHTML = '&#10024; Gerar com IA';
+  btnG.disabled = false;
+  btnR.disabled = false;
+  btnR.style.display = 'inline-flex';
+
+  if (r && r.success && r.data && r.data.mensagem) {
+    document.getElementById('wa-mensagem').value = r.data.mensagem;
+    atualizarContador();
+    toast('Mensagem gerada com IA', 'ok');
+  } else {
+    toast('Erro ao gerar mensagem: ' + (r ? r.error || 'erro desconhecido' : 'sem resposta'), 'err');
+  }
+}
+
+async function enviarWhatsApp() {
+  if (!WA_LEAD) return;
+  var corpo = document.getElementById('wa-mensagem').value.trim();
+  if (!corpo) { toast('Escreva uma mensagem', 'warn'); return; }
+  var remetente = (document.getElementById('wa-remetente').value || '').trim();
+  var mensagem = remetente ? corpo + '\n\n---\n' + remetente : corpo;
+
+  var btn = document.getElementById('wa-btn-enviar');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  var r = await req('POST', '/leads/iniciar-whatsapp', {
+    lead_id: WA_LEAD.id,
+    mensagem: mensagem
+  });
+
+  if (r && r.success) {
+    toast('Mensagem enviada! Abrindo atendimento...', 'ok');
+    fechar('m-whatsapp');
+    // Atualiza status na tabela local
+    if (WA_LEAD) WA_LEAD.status = 'contatado';
+    renderTable(ALL_DATA);
+    // Redireciona para tela de Atendimentos
+    var convId = r.data ? r.data.conversation_id : '';
+    if (convId) {
+      setTimeout(function() { (window.top || window).location.href = 'index.html?id=' + convId; }, 800);
+    }
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = '&#128242; Enviar e Abrir Atendimento';
+    toast('Erro: ' + (r ? r.error || 'falha no envio' : 'sem resposta'), 'err');
+  }
+}
+
+// ── Envio em Massa ─────────────────────────────────────────────────────────────
+var MASSA_LEADS = [];
+
+async function abrirModalMassa() {
+  var ids = getSelected();
+  if (!ids.length) { toast('Selecione pelo menos um contato', 'warn'); return; }
+
+  // Filtra leads selecionados do ALL_DATA
+  MASSA_LEADS = ALL_DATA.filter(function(l) { return ids.indexOf(l.id) > -1 && l.telefone; });
+  if (!MASSA_LEADS.length) { toast('Nenhum selecionado possui telefone', 'warn'); return; }
+
+  // Preenche lista
+  document.getElementById('massa-info').textContent = MASSA_LEADS.length + ' contato(s)';
+  document.getElementById('massa-lista').innerHTML = MASSA_LEADS.map(function(l) {
+    return '<div style="display:flex;gap:8px;align-items:center;padding:2px 0;border-bottom:1px solid #f1f5f9">'
+      + '<strong>' + esc(l.nome) + '</strong>'
+      + '<span style="color:#64748b;font-family:monospace">' + esc(l.telefone) + '</span>'
+      + (l.categoria ? '<span class="pill pn" style="font-size:10px">' + esc(l.categoria) + '</span>' : '')
+      + '</div>';
+  }).join('');
+
+  // Verifica limite diario
+  var r = await req('GET', '/leads/limite-massa-hoje');
+  if (r && r.success) {
+    var env = r.data.enviados_hoje || 0;
+    var lim = r.data.limite || 40;
+    var rest = Math.max(0, lim - env);
+    if (MASSA_LEADS.length > rest || env > 0) {
+      document.getElementById('massa-aviso').style.display = '';
+      document.getElementById('massa-enviados').textContent = env;
+      document.getElementById('massa-restantes').textContent = rest;
+    } else {
+      document.getElementById('massa-aviso').style.display = 'none';
+    }
+  }
+
+  // Reset campos
+  document.getElementById('massa-mensagem').value = '';
+  document.getElementById('massa-assunto').value = '';
+  document.getElementById('massa-chars').textContent = '0';
+  document.getElementById('massa-progresso').style.display = 'none';
+  document.getElementById('massa-btn-enviar').disabled = false;
+  document.getElementById('massa-btn-enviar').innerHTML = '&#128226; Enviar para Todos Selecionados';
+  document.getElementById('massa-btn-regen').style.display = 'none';
+
+  // Preenche remetente com dados do usuario logado
+  if (!document.getElementById('massa-remetente').value) {
+    var usr = null;
+    try { usr = JSON.parse(localStorage.getItem('zc_u') || 'null'); } catch(e){}
+    if (!usr) try { usr = JSON.parse(window.parent.localStorage.getItem('zc_u') || 'null'); } catch(e){}
+    if (usr) {
+      var parts = [usr.name];
+      if (usr.cargo) parts.push(usr.cargo);
+      if (usr.empresa) parts.push(usr.empresa);
+      if (usr.telefone) parts.push(usr.telefone);
+      document.getElementById('massa-remetente').value = parts.join(' | ');
+    }
+  }
+
+  abrir('m-whatsapp-massa');
+}
+
+function massaContador() {
+  document.getElementById('massa-chars').textContent = document.getElementById('massa-mensagem').value.length;
+}
+
+async function gerarMensagemIAMassa() {
+  var assunto = document.getElementById('massa-assunto').value.trim();
+  var tom = (document.querySelector('input[name="massa-tom"]:checked') || {}).value || 'amigavel';
+  if (!assunto) { toast('Preencha o assunto', 'warn'); return; }
+
+  var btnG = document.getElementById('massa-btn-gerar');
+  var btnR = document.getElementById('massa-btn-regen');
+  btnG.disabled = true;
+  btnG.innerHTML = '<span class="spinner"></span> Gerando...';
+
+  // Usa o primeiro lead como exemplo para gerar
+  var ex = MASSA_LEADS[0] || {};
+  var r = await req('POST', '/ia/gerar-mensagem-whatsapp', {
+    prospect_nome: '{nome}',
+    prospect_categoria: ex.categoria || '',
+    prospect_cidade: ex.cidade || '',
+    remetente: (document.getElementById('massa-remetente').value || '').trim(),
+    assunto: assunto,
+    tom: tom
+  });
+
+  btnG.innerHTML = '&#10024; Gerar com IA';
+  btnG.disabled = false;
+  btnR.disabled = false;
+  btnR.style.display = 'inline-flex';
+
+  if (r && r.success && r.data && r.data.mensagem) {
+    document.getElementById('massa-mensagem').value = r.data.mensagem;
+    massaContador();
+    toast('Mensagem gerada com IA (use {nome} para personalizar)', 'ok');
+  } else {
+    toast('Erro ao gerar: ' + (r ? r.error || 'erro' : 'sem resposta'), 'err');
+  }
+}
+
+async function enviarMassa() {
+  var corpo = document.getElementById('massa-mensagem').value.trim();
+  if (!corpo) { toast('Escreva uma mensagem', 'warn'); return; }
+  if (!MASSA_LEADS.length) { toast('Nenhum contato selecionado', 'warn'); return; }
+  var remetente = (document.getElementById('massa-remetente').value || '').trim();
+  var mensagemBase = remetente ? corpo + '\n\n---\n' + remetente : corpo;
+
+  var btn = document.getElementById('massa-btn-enviar');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  var progDiv = document.getElementById('massa-progresso');
+  var barra = document.getElementById('massa-barra');
+  var status = document.getElementById('massa-status');
+  progDiv.style.display = '';
+
+  var total = MASSA_LEADS.length;
+  var enviados = 0;
+  var erros = 0;
+  var convIds = [];
+
+  for (var i = 0; i < total; i++) {
+    var lead = MASSA_LEADS[i];
+    // Personaliza mensagem substituindo {nome}
+    var msgPersonalizada = mensagemBase.replace(/\{nome\}/gi, lead.nome || '');
+
+    status.textContent = 'Enviando ' + (i + 1) + ' / ' + total + '...';
+    barra.style.width = Math.round(((i + 1) / total) * 100) + '%';
+
+    var r = await req('POST', '/leads/iniciar-whatsapp', {
+      lead_id: lead.id,
+      mensagem: msgPersonalizada,
+      origem: 'massa'
+    });
+
+    if (r && r.success) {
+      enviados++;
+      if (r.data && r.data.conversation_id) convIds.push(r.data.conversation_id);
+    } else {
+      erros++;
+    }
+
+    // Intervalo entre envios (evita bloqueio do WhatsApp)
+    if (i < total - 1) await new Promise(function(ok) { setTimeout(ok, 1500); });
+  }
+
+  barra.style.width = '100%';
+  status.textContent = 'Concluido! ' + enviados + ' enviado(s)' + (erros ? ', ' + erros + ' erro(s)' : '');
+
+  // Atualiza status local
+  MASSA_LEADS.forEach(function(l) { l.status = 'contatado'; });
+  renderTable(ALL_DATA);
+
+  toast(enviados + ' mensagen(s) enviada(s) com sucesso!', 'ok');
+
+  // Redirecionar para atendimentos apos 2s
+  if (convIds.length) {
+    setTimeout(function() {
+      (window.top || window).location.href = 'index.html?id=' + convIds[0];
+    }, 2000);
+  }
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+carregar(1);
+</script>
+<!-- PWA: Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => console.log('SW registrado:', reg.scope))
+      .catch(err => console.log('SW erro:', err));
+  });
+}
+</script>
+</body>
+</html>

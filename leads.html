@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#0f1432"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ZapCRM"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152.png"/>
+<link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144.png"/>
+<link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128.png"/>
+<title>ZapCRM — Prospecção</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f6fb;--sur:#fff;--sur2:#f0f2f8;--bdr:#e2e6f0;
+  --nv:#1e2d52;--bl:#1a6cf6;--blh:#1457d4;--bls:#e8f0fe;
+  --gr:#059669;--grs:#d1fae5;--rd:#dc2626;--rds:#fee2e2;
+  --yw:#d97706;--yws:#fef3c7;--or:#ea580c;--ors:#ffedd5;
+  --pu:#7c3aed;--cy:#0891b2;--pk:#db2777;--pks:#fce7f3;
+  --t1:#1e2d52;--t2:#4a5568;--t3:#94a3b8;
+  --r:8px;--rl:12px;--fn:'Nunito',sans-serif;
+  --sh:0 1px 4px rgba(0,0,0,.08);--shm:0 6px 24px rgba(0,0,0,.13);
+}
+body{font-family:var(--fn);font-size:14px;color:var(--t1);background:var(--bg);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#c8cde0;border-radius:99px}
+input,select,textarea,button{font-family:var(--fn)}
+.topbar{background:var(--nv);height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+.mk{background:var(--bl);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
+.tback{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s}
+.tback:hover{background:rgba(255,255,255,.22)}
+.page{max-width:1400px;margin:0 auto;padding:20px}
+.phdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.btn{padding:8px 16px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--bl);color:#fff}.btn-p:hover{background:var(--blh)}
+.btn-g{background:var(--sur);border:1px solid var(--bdr);color:var(--t2)}.btn-g:hover{background:var(--sur2)}
+.btn-s{background:var(--gr);color:#fff}.btn-s:hover{filter:brightness(.92)}
+.btn-w{background:var(--yw);color:#fff}.btn-cy{background:var(--cy);color:#fff}
+.btn-sm{padding:5px 11px;font-size:12px}.btn-lg{padding:10px 22px;font-size:14px}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:14px 16px;box-shadow:var(--sh);cursor:pointer;transition:.15s}
+.stat:hover{box-shadow:var(--shm);transform:translateY(-1px)}
+.stat.active{border-color:var(--bl);background:var(--bls)}
+.stat-ic{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:6px}
+.stat-n{font-size:24px;font-weight:900;line-height:1}
+.stat-l{font-size:10px;color:var(--t3);font-weight:700;margin-top:2px}
+/* Search bar */
+.search-card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:18px;margin-bottom:18px;box-shadow:var(--sh)}
+.search-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.search-row .fg{flex:1;min-width:160px;display:flex;flex-direction:column;gap:4px}
+.search-row label{font-size:12px;font-weight:700;color:var(--t2)}
+.fc{width:100%;padding:8px 11px;border:1px solid var(--bdr);border-radius:var(--r);font-size:13px;color:var(--t1);background:var(--sur);outline:none;transition:.15s}
+.fc:focus{border-color:var(--bl);box-shadow:0 0 0 3px rgba(26,108,246,.1)}
+textarea.fc{resize:vertical;min-height:80px;line-height:1.5}
+.fl{font-size:12px;font-weight:700;color:var(--t2)}
+.fh{font-size:11px;color:var(--t3);margin-top:2px}
+/* Progress */
+.prog-box{background:#0f172a;border-radius:10px;padding:14px;margin-top:12px;display:none}
+.prog-bar-wrap{height:6px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:8px}
+.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--bl),var(--pu));border-radius:99px;transition:width .35s}
+.prog-stats{display:flex;gap:16px;margin-bottom:8px;font-size:12px;font-weight:700}
+.prog-log{max-height:420px;overflow-y:auto;font-family:monospace;font-size:11px;color:#94a3b8}
+.prog-log div{padding:2px 0;border-bottom:1px solid #1e293b}
+/* Filters */
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+/* Table */
+.tw{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{background:var(--sur2);padding:9px 12px;text-align:left;font-weight:700;color:var(--t3);font-size:11px;text-transform:uppercase;white-space:nowrap;position:sticky;top:0;z-index:2}
+table.tbl td{padding:8px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+table.tbl tbody tr:hover{background:#f8faff}
+table.tbl td.mono{font-family:monospace;font-size:12px}
+/* Pills */
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.pn{background:#e0f2fe;color:#0369a1}.pc{background:var(--bls);color:var(--bl)}
+.pq{background:var(--grs);color:var(--gr)}.pd{background:var(--rds);color:var(--rd)}
+/* Stars */
+.stars{color:#f59e0b;font-size:11px;white-space:nowrap}
+/* Modals */
+.ov{position:fixed;inset:0;background:rgba(15,20,50,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.ov.on{display:flex}
+.mo{background:var(--sur);border-radius:16px;width:100%;max-width:640px;max-height:93vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mo-sm{max-width:480px}
+.mhd{background:linear-gradient(135deg,var(--bl),var(--pu));color:#fff;padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between}
+.mx{background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.mx:hover{background:rgba(255,255,255,.35)}
+.mbody{padding:18px;display:flex;flex-direction:column;gap:14px}
+.mfoot{padding:12px 18px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;background:var(--sur2);border-radius:0 0 16px 16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sec{background:var(--sur2);border-radius:10px;padding:14px}
+.stitle{font-size:12px;font-weight:800;margin-bottom:10px;color:var(--t2)}
+/* Broadcast list */
+.bc-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:2px solid var(--bdr);cursor:pointer;transition:.15s;background:var(--sur)}
+.bc-item:hover{border-color:var(--bl);background:var(--bls)}
+.bc-item.on{border-color:var(--bl);background:var(--bls)}
+/* Toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 16px;border-radius:9px;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.25);animation:tin .25s ease;max-width:320px}
+.tok{background:var(--gr)}.terr{background:var(--rd)}.tinfo{background:var(--bl)}.twarn{background:var(--yw)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tout{from{opacity:1}to{opacity:0;transform:translateY(6px)}}
+/* Checkbox */
+input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--bl)}
+/* Empty */
+.empty{text-align:center;padding:60px;color:var(--t3)}
+.empty-ic{font-size:48px;opacity:.2;margin-bottom:12px}
+/* Sort */
+table.tbl th.sortable{cursor:pointer;user-select:none}
+table.tbl th.sortable:hover{color:var(--t1);background:#e5e9f5}
+table.tbl th .sa{margin-left:3px;font-size:9px;opacity:.25;display:inline-block;width:10px}
+table.tbl th.sort-asc .sa{opacity:1}table.tbl th.sort-asc .sa::after{content:'▲'}
+table.tbl th.sort-desc .sa{opacity:1}table.tbl th.sort-desc .sa::after{content:'▼'}
+/* Card container */
+.card-wrap{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);box-shadow:var(--sh);overflow:hidden}
+/* Geolocation bar */
+.geo-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 14px;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r);font-size:12px;font-weight:700;color:var(--t2);flex-wrap:wrap}
+.geo-bar .geo-status{display:flex;align-items:center;gap:4px}
+.geo-bar .geo-btn{background:var(--bl);color:#fff;border:none;padding:4px 10px;border-radius:var(--r);cursor:pointer;font-size:11px;font-weight:700}
+.geo-bar .geo-btn:hover{background:var(--blh)}
+/* Tabela prospects */
+table.tbl tbody tr:nth-child(even){background:#fafbff}
+table.tbl tbody tr:hover{background:#eef3ff}
+table.tbl tbody tr:hover td{background:inherit}
+/* Coluna Ações sticky right */
+table.tbl th:last-child,table.tbl td:last-child{position:sticky;right:0;background:var(--sur);z-index:3;box-shadow:-2px 0 4px rgba(0,0,0,.04)}
+table.tbl thead th:last-child{background:var(--sur2);z-index:4}
+table.tbl tbody tr:nth-child(even) td:last-child{background:#fafbff}
+table.tbl tbody tr:hover td:last-child{background:#eef3ff}
+@media(max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}.search-row{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="mk">🎯</div>
+  <span style="font-weight:900;font-size:17px;color:#fff">ZapCRM</span>
+  <span style="color:rgba(255,255,255,.3);font-size:18px">/</span>
+  <span style="color:rgba(255,255,255,.7);font-size:13px;font-weight:700">🎯 Prospecção</span>
+  <button class="tback" onclick="goBack()">← Voltar</button>
+</div>
+<script>if(window.self!==window.top){document.getElementById('topbar').style.display='none';}</script>
+
+<div id="toasts"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="phdr">
+    <div>
+      <div style="font-size:22px;font-weight:900">🎯 Prospecção</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:2px">Coleta de contatos e gestão do funil de vendas</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-w btn-sm" onclick="abrirImportModal()">📂 Importar Arquivo</button>
+      <button class="btn btn-g btn-sm" onclick="exportCSV()" id="btn-export" style="display:none">📥 Exportar CSV</button>
+      <button class="btn btn-sm" onclick="deletarSelecionados()" id="btn-del-sel" style="display:none;background:var(--rd);color:#fff">🗑 Excluir selecionados</button>
+      <button class="btn btn-s btn-sm" onclick="exportarSelecionados()" id="btn-export-sel" style="display:none">📡 Exportar para Transmissão</button>
+      <button class="btn btn-sm" onclick="window.location.href='lista_leads.html'" style="background:#7c3aed;color:#fff">📋 Ver Todos os Contatos</button>
+      <button class="btn btn-p" onclick="openLM(null)">＋ Novo Contato</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat active" id="st-all" onclick="setFiltro('',this)">
+      <div class="stat-ic" style="background:var(--bls)">🎯</div>
+      <div class="stat-n" id="sn-all">–</div><div class="stat-l">Total</div>
+    </div>
+    <div class="stat" id="st-novo" onclick="setFiltro('novo',this)">
+      <div class="stat-ic" style="background:#e0f2fe">🆕</div>
+      <div class="stat-n" id="sn-novo">–</div><div class="stat-l">Novos</div>
+    </div>
+    <div class="stat" id="st-contatado" onclick="setFiltro('contatado',this)">
+      <div class="stat-ic" style="background:var(--bls)">📞</div>
+      <div class="stat-n" id="sn-contatado">–</div><div class="stat-l">Contatados</div>
+    </div>
+    <div class="stat" id="st-qualificado" onclick="setFiltro('qualificado',this)">
+      <div class="stat-ic" style="background:var(--grs)">✅</div>
+      <div class="stat-n" id="sn-qualificado">–</div><div class="stat-l">Qualificados</div>
+    </div>
+    <div class="stat" id="st-descartado" onclick="setFiltro('descartado',this)">
+      <div class="stat-ic" style="background:var(--sur2)">🚫</div>
+      <div class="stat-n" id="sn-descartado">–</div><div class="stat-l">Descartados</div>
+    </div>
+  </div>
+
+  <!-- Geolocalização -->
+  <div class="geo-bar" id="geo-bar">
+    <span class="geo-status" id="geo-status">📍 Obtendo sua localização...</span>
+    <button class="geo-btn" id="geo-btn" onclick="pedirGeolocalizacao()" style="display:none">📍 Usar GPS</button>
+    <span style="color:var(--t3)">|</span>
+    <input class="fc" id="geo-endereco" placeholder="Ou digite sua cidade/endereço..." style="max-width:260px;padding:4px 10px;font-size:12px"/>
+    <button class="geo-btn" onclick="fixarLocalizacaoManual()">📍 Fixar local</button>
+  </div>
+
+
+  <!-- Banner de sessão pausada -->
+  <div id="resume-banner" style="display:none;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #334155;border-radius:12px;padding:14px 18px;margin-bottom:14px;display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="color:#fbbf24;font-size:13px;font-weight:800">🔄 Busca anterior pausada</div>
+        <div style="color:#94a3b8;font-size:12px;margin-top:2px" id="resume-info"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="retomarBusca()" style="background:#059669;color:#fff">▶ Retomar</button>
+        <button class="btn btn-sm" onclick="descartarSessao()" style="background:#475569;color:#fff">✕ Descartar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Busca automática -->
+  <div class="search-card">
+    <div style="font-size:13px;font-weight:800;margin-bottom:12px;color:var(--t1)">🔍 Busca automática via Google Places</div>
+    <div class="search-row">
+      <div class="fg">
+        <label>O que buscar *</label>
+        <input class="fc" id="sq-query" placeholder="Ex: pedreiros, encanadores, pintores..."/>
+      </div>
+      <div class="fg">
+        <label>Onde</label>
+        <input class="fc" id="sq-where" placeholder="Ex: Suzano SP, São Paulo, ABC paulista..."/>
+      </div>
+      <div class="fg" style="max-width:130px">
+        <label>Limite</label>
+        <select class="fc" id="sq-limit">
+          <option value="20">20 leads</option>
+          <option value="50">50 leads</option>
+          <option value="100" selected>100 leads</option>
+          <option value="200">200 leads</option>
+          <option value="500">500 leads</option>
+        </select>
+      </div>
+      <button class="btn btn-p btn-lg" onclick="iniciarBusca()" id="btn-buscar" style="flex-shrink:0;align-self:flex-end">
+        🔍 Buscar
+      </button>
+    </div>
+    <div class="fh" style="margin-top:8px">💡 Requer chave <strong>GOOGLE_PLACES_KEY</strong> no arquivo <strong>.env</strong> · Custo ~$0.032/busca + $0.017/detalhe</div>
+
+    <!-- Progresso da busca -->
+    <div class="prog-box" id="prog-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="color:#e2e8f0;font-size:13px;font-weight:700" id="prog-title">Buscando...</div>
+        <div style="display:flex;gap:6px" id="prog-btns-active">
+          <button onclick="pausarBusca()" id="btn-pausar" style="background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.4);color:#fbbf24;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700">⏸ Pausar</button>
+          <button onclick="cancelarBusca()" id="btn-cancelar" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700">✕ Cancelar</button>
+        </div>
+        <div style="display:none;gap:6px" id="prog-btns-resume">
+          <button onclick="retomarBusca()" style="background:#059669;color:#fff;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:800;border:none">▶ Retomar busca</button>
+          <button onclick="descartarSessao();document.getElementById('prog-box').style.display='none'" style="background:#475569;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;border:none">✕ Descartar</button>
+        </div>
+      </div>
+      <div class="prog-bar-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+      <div class="prog-stats">
+        <span style="color:#34d399">✅ <span id="ps-saved">0</span> salvos</span>
+        <span style="color:#94a3b8">⏭️ <span id="ps-skip">0</span> pulados</span>
+        <span style="color:#f87171">❌ <span id="ps-errs">0</span> erros</span>
+        <span style="color:#60a5fa"><span id="ps-pct">0</span>%</span>
+      </div>
+      <div id="prog-resume-msg" style="display:none;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:8px;padding:10px 14px;margin-bottom:8px;color:#fbbf24;font-size:12px;font-weight:700"></div>
+      <div class="prog-log" id="prog-log"></div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters">
+    <input class="fc" id="f-search" placeholder="🔎 Filtrar resultados..." style="max-width:280px" oninput="if(ACTIVE_SESSION_ID)debounce(carregar,400)()"/>
+    <select class="fc" id="f-cat" style="max-width:200px" onchange="if(ACTIVE_SESSION_ID)carregar(1)">
+      <option value="">Todas categorias</option>
+    </select>
+    <select class="fc" id="f-dist" style="max-width:170px;display:none" onchange="aplicarFiltros()">
+      <option value="">📍 Qualquer distância</option>
+      <option value="2">📍 Até 2 km</option>
+      <option value="5">📍 Até 5 km</option>
+      <option value="10">📍 Até 10 km</option>
+      <option value="20">📍 Até 20 km</option>
+      <option value="50">📍 Até 50 km</option>
+      <option value="100">📍 Até 100 km</option>
+    </select>
+    <span id="f-dist-info" style="font-size:11px;color:var(--bl);font-weight:700;display:none"></span>
+    <button class="btn btn-sm btn-g" id="btn-ver-todos" onclick="verTodosProspects()" title="Ver todos os contatos na Gestão de Contatos">📋 Ver todos</button>
+    <span id="session-filter-info" style="font-size:11px;color:var(--pu);font-weight:700;display:none"></span>
+    <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="chk-all" onchange="toggleAll(this)"/> Todos
+      </label>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card-wrap">
+    <div class="tw">
+      <table class="tbl" id="leads-tbl">
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" id="chk-head" onchange="toggleAll(this)"/></th>
+            <th class="sortable" data-sort="nome" onclick="sortBy('nome')">Nome<span class="sa"></span></th>
+            <th class="sortable" data-sort="telefone" onclick="sortBy('telefone')">Telefone<span class="sa"></span></th>
+            <th class="sortable" data-sort="cidade" onclick="sortBy('cidade')">Cidade<span class="sa"></span></th>
+            <th class="sortable" data-sort="bairro" onclick="sortBy('bairro')">Bairro<span class="sa"></span></th>
+            <th class="sortable" data-sort="_distancia" onclick="sortBy('_distancia')">Distância<span class="sa"></span></th>
+            <th class="sortable" data-sort="status" onclick="sortBy('status')">Status<span class="sa"></span></th>
+            <th style="text-align:right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+          <tr><td colspan="8"><div class="empty"><div class="empty-ic">🎯</div>Carregando...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Paginação -->
+    <div id="pag" style="display:flex;justify-content:center;gap:6px;padding:12px;border-top:1px solid var(--bdr)"></div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- MODAL LEAD -->
+<div class="ov" id="m-lead">
+<div class="mo">
+  <div class="mhd">
+    <h2 id="m-lead-title" style="font-size:15px;font-weight:800">🎯 Novo Contato</h2>
+    <button class="mx" onclick="fechar('m-lead')">✕</button>
+  </div>
+  <div class="mbody">
+    <input type="hidden" id="l-id"/>
+    <div class="sec">
+      <div class="stitle">Informações básicas</div>
+      <div class="g2">
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Nome *</label>
+          <input class="fc" id="l-nome" placeholder="Nome da empresa ou pessoa"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Telefone</label>
+          <input class="fc" id="l-tel" placeholder="(11) 99999-9999" type="tel"/>
+        </div>
+        <div class="fg">
+          <label class="fl">E-mail</label>
+          <input class="fc" id="l-email" placeholder="contato@empresa.com" type="email"/>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Endereço (Rua/Logradouro)</label>
+          <input class="fc" id="l-end" placeholder="Rua, Av, Alameda..."/>
+        </div>
+        <div class="fg">
+          <label class="fl">Número</label>
+          <input class="fc" id="l-numero" placeholder="123"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Complemento</label>
+          <input class="fc" id="l-compl" placeholder="Apto, Sala, Bloco..."/>
+        </div>
+        <div class="fg">
+          <label class="fl">Bairro</label>
+          <input class="fc" id="l-bairro" placeholder="Centro"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Cidade</label>
+          <input class="fc" id="l-cidade" placeholder="Suzano"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Estado (UF)</label>
+          <input class="fc" id="l-estado" placeholder="SP" maxlength="2"/>
+        </div>
+        <div class="fg">
+          <label class="fl">CEP</label>
+          <input class="fc" id="l-cep" placeholder="08600-000" maxlength="9"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Categoria</label>
+          <input class="fc" id="l-cat" placeholder="Ex: Construção civil"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Website</label>
+          <input class="fc" id="l-site" placeholder="https://..." type="url"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Status</label>
+          <select class="fc" id="l-status">
+            <option value="novo">🆕 Novo</option>
+            <option value="contatado">📞 Contatado</option>
+            <option value="qualificado">✅ Qualificado</option>
+            <option value="descartado">🚫 Descartado</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Fonte</label>
+          <select class="fc" id="l-fonte">
+            <option value="manual">Manual</option>
+            <option value="google_places">Google Places</option>
+            <option value="olx">OLX</option>
+            <option value="indicacao">Indicação</option>
+            <option value="site">Site</option>
+            <option value="instagram">Instagram</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Notas</label>
+          <textarea class="fc" id="l-notas" placeholder="Observações sobre este lead..." style="min-height:70px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Historico (só aparece na edição) -->
+    <div class="sec" id="sec-hist" style="display:none">
+      <div class="stitle">Histórico de Interações</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <select class="fc" id="h-tipo" style="max-width:140px">
+          <option value="nota">📝 Nota</option>
+          <option value="ligacao">📞 Ligação</option>
+          <option value="email">📧 E-mail</option>
+          <option value="whatsapp">💬 WhatsApp</option>
+          <option value="reuniao">🤝 Reunião</option>
+          <option value="outro">📌 Outro</option>
+        </select>
+        <input class="fc" id="h-desc" placeholder="Descreva a interação..." style="flex:1"/>
+        <button class="btn btn-p btn-sm" onclick="addHistorico()">＋</button>
+      </div>
+      <div id="hist-list" style="max-height:200px;overflow-y:auto;font-size:12px"></div>
+    </div>
+
+    <!-- Agendamento -->
+    <div class="sec" id="sec-agenda" style="display:none">
+      <div class="stitle">Agendar Contato</div>
+      <div class="g2">
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Título *</label>
+          <input class="fc" id="ag-title" placeholder="Ex: Ligar para confirmar orçamento"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Data/Hora *</label>
+          <input class="fc" id="ag-data" type="datetime-local"/>
+        </div>
+        <div class="fg">
+          <label class="fl">Tipo</label>
+          <select class="fc" id="ag-tipo">
+            <option value="followup">🔄 Follow-up</option>
+            <option value="call">📞 Ligação</option>
+            <option value="message">💬 Mensagem</option>
+            <option value="task">📋 Tarefa</option>
+            <option value="reminder">⏰ Lembrete</option>
+          </select>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label class="fl">Observação</label>
+          <input class="fc" id="ag-obs" placeholder="Detalhes opcionais..."/>
+        </div>
+      </div>
+      <button class="btn btn-w btn-sm" onclick="agendarContato()" style="margin-top:8px">📅 Agendar</button>
+      <div id="ag-list" style="margin-top:10px;max-height:150px;overflow-y:auto;font-size:12px"></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-lead')">Cancelar</button>
+    <button class="btn btn-s btn-sm" onclick="exportarUm()" id="btn-export-um" style="display:none">📡 Exportar</button>
+    <button class="btn btn-p" onclick="salvarLead()">💾 Salvar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL EXPORTAR PARA TRANSMISSÃO -->
+<div class="ov" id="m-export">
+<div class="mo mo-sm">
+  <div class="mhd" style="background:linear-gradient(135deg,var(--gr),var(--cy))">
+    <h2 style="font-size:15px;font-weight:800">📡 Exportar para Transmissão</h2>
+    <button class="mx" onclick="fechar('m-export')">✕</button>
+  </div>
+  <div class="mbody">
+    <div style="font-size:13px;color:var(--t2)">
+      Selecione a lista de transmissão para adicionar <strong id="exp-cnt">0</strong> lead(s):
+    </div>
+    <div id="bc-list" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto">
+      <div style="text-align:center;padding:20px;color:var(--t3)">Carregando listas...</div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-export')">Cancelar</button>
+    <button class="btn btn-s" onclick="confirmarExport()" id="btn-conf-exp" disabled>📡 Exportar</button>
+  </div>
+</div>
+</div>
+
+<script>
+var API = '/zap_backend.php/api', TOK = '', USR = null;
+try { TOK = localStorage.getItem('zc_t') || ''; USR = JSON.parse(localStorage.getItem('zc_u') || 'null'); } catch(e){}
+if (!TOK) { try { var m = document.cookie.match('(^|;)\\s*zc_t\\s*=([^;]+)'); if(m) TOK = m[2].trim(); } catch(e){} }
+if (!TOK) { try { if(window.parent && window.parent !== window) TOK = window.parent.localStorage.getItem('zc_t') || ''; } catch(e){} }
+
+function goBack() {
+  try { if(window.parent && window.parent !== window) { window.parent.go('dashboard', null); return; } } catch(e){}
+  window.location.href = 'index.html';
+}
+
+async function req(m, p, b) {
+  var sep = p.includes('?') ? '&' : '?';
+  var url = API + p + sep + '_token=' + encodeURIComponent(TOK);
+  var o = { method: m, headers: { 'Authorization': 'Bearer ' + TOK } };
+  if (b) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b); }
+  try {
+    var r = await fetch(url, o);
+    if (r.status === 401) { window.location.href = 'index.html'; return null; }
+    return await r.json();
+  } catch(e) { toast('Erro de conexão', 'err'); return null; }
+}
+
+function toast(msg, type) {
+  type = type || 'ok';
+  var cls = {ok:'tok',err:'terr',info:'tinfo',warn:'twarn'}[type] || 'tok';
+  var ico = {ok:'✅',err:'❌',info:'ℹ️',warn:'⚠️'}[type] || '✅';
+  var t = document.createElement('div'); t.className = 'toast ' + cls;
+  t.innerHTML = '<span>' + ico + '</span><span>' + String(msg) + '</span>';
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(function() { t.style.animation = 'tout .25s ease forwards'; setTimeout(function() { t.remove(); }, 250); }, 3500);
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function abrir(id) { var e = document.getElementById(id); if(e) e.classList.add('on'); }
+function fechar(id) { var e = document.getElementById(id); if(e) e.classList.remove('on'); }
+// Modais: nao fechar ao clicar no backdrop (prevencao de perda de dados)
+
+// ── Estado ───────────────────────────────────────────────────────────────────
+var FILTRO_STATUS = '';
+var CURRENT_PAGE  = 1;
+var TOTAL_PAGES   = 1;
+var EXPORT_IDS    = [];
+var EXPORT_BC_ID  = null;
+var EXPORT_UM_ID  = null;
+var _searchES     = null;
+var _debTimers    = {};
+var SORT_BY       = '';
+var SORT_DIR      = 'asc';
+var ACTIVE_SESSION_ID = null; // sessão de busca ativa — filtra a tabela
+var _savedCountSinceRefresh = 0; // conta saves pra refresh a cada 5
+var USER_LAT      = parseFloat(localStorage.getItem('user_lat')) || null;
+var USER_LNG      = parseFloat(localStorage.getItem('user_lng')) || null;
+var GEO_READY     = !!(USER_LAT && USER_LNG);
+
+// ── Geolocalização ──────────────────────────────────────────────────────────
+function calcDistancia(lat1, lng1, lat2, lng2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLng = (lng2 - lng1) * Math.PI / 180;
+  var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+    Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
+    Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function formatDist(km) {
+  if (km === null || km === undefined) return null;
+  if (km < 1) return Math.round(km * 1000) + ' m';
+  return km.toFixed(1) + ' km';
+}
+
+function distIcon(km) {
+  if (km === null || km === undefined) return '';
+  if (km <= 5) return '🟢';
+  if (km <= 20) return '🟡';
+  if (km <= 50) return '🟠';
+  return '🔴';
+}
+
+function setGeoReady(lat, lng, label) {
+  USER_LAT = lat;
+  USER_LNG = lng;
+  GEO_READY = true;
+  localStorage.setItem('user_lat', lat);
+  localStorage.setItem('user_lng', lng);
+  if (label) localStorage.setItem('user_geo_label', label);
+  document.getElementById('geo-status').textContent = '📍 ' + (label || lat.toFixed(4) + ', ' + lng.toFixed(4));
+  document.getElementById('f-dist').style.display = '';
+  document.getElementById('geo-btn').style.display = 'inline-block';
+  // Recalcula distâncias
+  if (LAST_DATA.length) {
+    LAST_DATA.forEach(function(l) {
+      if (l.lat && l.lng) {
+        l._distancia = calcDistancia(USER_LAT, USER_LNG, parseFloat(l.lat), parseFloat(l.lng));
+      } else {
+        l._distancia = null;
+      }
+    });
+    aplicarFiltros();
+  }
+}
+
+function pedirGeolocalizacao() {
+  if (!navigator.geolocation) {
+    document.getElementById('geo-status').textContent = '📍 Use o campo ao lado para fixar sua localização';
+    document.getElementById('geo-btn').style.display = 'none';
+    return;
+  }
+  document.getElementById('geo-status').textContent = '📍 Obtendo via GPS...';
+  document.getElementById('geo-btn').style.display = 'none';
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var lat = pos.coords.latitude;
+    var lng = pos.coords.longitude;
+    fetch('https://nominatim.openstreetmap.org/reverse?lat=' + lat + '&lon=' + lng + '&format=json', {headers:{'Accept':'application/json'}})
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var city = (data.address && (data.address.city || data.address.town || data.address.village)) || '';
+        var uf = '';
+        if (data.address && data.address['ISO3166-2-lvl4']) {
+          uf = data.address['ISO3166-2-lvl4'].replace('BR-','');
+        }
+        setGeoReady(lat, lng, city ? city + (uf ? ', ' + uf : '') : null);
+      })
+      .catch(function() {
+        setGeoReady(lat, lng, null);
+      });
+  }, function(err) {
+    if (!GEO_READY) {
+      document.getElementById('geo-status').textContent = '📍 GPS indisponível — digite sua cidade ao lado';
+      document.getElementById('geo-btn').style.display = 'inline-block';
+      document.getElementById('f-dist').style.display = 'none';
+    }
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+}
+
+function fixarLocalizacaoManual() {
+  var endereco = (document.getElementById('geo-endereco').value || '').trim();
+  if (!endereco) { toast('Digite uma cidade ou endereço', 'warn'); return; }
+  document.getElementById('geo-status').textContent = '📍 Buscando "' + endereco + '"...';
+  fetch('https://nominatim.openstreetmap.org/search?q=' + encodeURIComponent(endereco) + '&format=json&limit=1&countrycodes=br', {headers:{'Accept':'application/json'}})
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data || !data.length) {
+        toast('Endereço não encontrado. Tente ser mais específico (ex: "Suzano SP")', 'err');
+        document.getElementById('geo-status').textContent = GEO_READY ? '📍 Mantendo localização anterior' : '📍 Não localizado';
+        return;
+      }
+      var lat = parseFloat(data[0].lat);
+      var lng = parseFloat(data[0].lon);
+      var label = data[0].display_name.split(',').slice(0, 2).join(',').trim();
+      setGeoReady(lat, lng, label);
+      document.getElementById('geo-endereco').value = '';
+      toast('📍 Localização fixada: ' + label, 'ok');
+    })
+    .catch(function() {
+      toast('Erro ao buscar endereço', 'err');
+    });
+}
+
+// Enter no campo de endereço
+document.getElementById('geo-endereco').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') fixarLocalizacaoManual();
+});
+
+// Iniciar geolocalização ao carregar
+(function initGeo() {
+  var savedLabel = localStorage.getItem('user_geo_label') || '';
+  if (GEO_READY) {
+    // Já temos coordenadas salvas — usa imediatamente
+    document.getElementById('geo-status').textContent = '📍 ' + (savedLabel || USER_LAT.toFixed(4) + ', ' + USER_LNG.toFixed(4));
+    document.getElementById('f-dist').style.display = '';
+    document.getElementById('geo-btn').style.display = 'inline-block';
+  } else {
+    pedirGeolocalizacao();
+  }
+})();
+
+function aplicarFiltros() {
+  renderTable(sortData(LAST_DATA));
+  var distMax = document.getElementById('f-dist').value;
+  var info = document.getElementById('f-dist-info');
+  if (distMax && GEO_READY) {
+    var count = 0;
+    LAST_DATA.forEach(function(l) {
+      if (l.lat && l.lng) {
+        var d = calcDistancia(USER_LAT, USER_LNG, parseFloat(l.lat), parseFloat(l.lng));
+        if (d <= parseFloat(distMax)) count++;
+      }
+    });
+    info.textContent = 'Mostrando ' + count + ' prospects em até ' + distMax + 'km';
+    info.style.display = '';
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+var LAST_DATA     = [];
+
+function sortData(items) {
+  if (!SORT_BY) return items;
+  var dir = SORT_DIR === 'asc' ? 1 : -1;
+  return items.slice().sort(function(a, b) {
+    if (SORT_BY === 'avaliacao') {
+      var va = parseFloat(a.avaliacao) || 0, vb = parseFloat(b.avaliacao) || 0;
+      return (va - vb) * dir;
+    }
+    if (SORT_BY === '_distancia') {
+      var da = (a._distancia !== null && a._distancia !== undefined) ? a._distancia : 999999;
+      var db = (b._distancia !== null && b._distancia !== undefined) ? b._distancia : 999999;
+      return (da - db) * dir;
+    }
+    var va = (a[SORT_BY] || '').toString().toLowerCase();
+    var vb = (b[SORT_BY] || '').toString().toLowerCase();
+    return va < vb ? -dir : va > vb ? dir : 0;
+  });
+}
+
+function sortBy(field) {
+  if (SORT_BY === field) { SORT_DIR = SORT_DIR === 'asc' ? 'desc' : 'asc'; }
+  else { SORT_BY = field; SORT_DIR = 'asc'; }
+  document.querySelectorAll('table.tbl th.sortable').forEach(function(th) {
+    th.classList.remove('sort-asc','sort-desc');
+    if (th.dataset.sort === SORT_BY) th.classList.add(SORT_DIR === 'asc' ? 'sort-asc' : 'sort-desc');
+  });
+  renderTable(sortData(LAST_DATA));
+}
+
+function debounce(fn, delay) {
+  return function() {
+    var k = fn.toString().slice(0,30);
+    clearTimeout(_debTimers[k]);
+    _debTimers[k] = setTimeout(fn, delay);
+  };
+}
+
+// ── Carregar leads ────────────────────────────────────────────────────────────
+async function carregar(pg) {
+  // Se não tem sessão ativa, mostra estado vazio
+  if (!ACTIVE_SESSION_ID) { renderEmpty(); return; }
+  CURRENT_PAGE = pg || 1;
+  var search = document.getElementById('f-search').value.trim();
+  var cat    = document.getElementById('f-cat').value;
+  var p = '?page=' + CURRENT_PAGE + '&per_page=50';
+  p += '&session_id=' + encodeURIComponent(ACTIVE_SESSION_ID);
+  if (search)        p += '&search=' + encodeURIComponent(search);
+  if (FILTRO_STATUS) p += '&status=' + encodeURIComponent(FILTRO_STATUS);
+  if (cat)           p += '&categoria=' + encodeURIComponent(cat);
+
+  var r = await req('GET', '/leads' + p);
+  if (!r || !r.success) return;
+
+  LAST_DATA   = r.data || [];
+  TOTAL_PAGES = r.pages || 1;
+  // Calcular distâncias
+  LAST_DATA.forEach(function(l) {
+    if (GEO_READY && l.lat && l.lng) {
+      l._distancia = calcDistancia(USER_LAT, USER_LNG, parseFloat(l.lat), parseFloat(l.lng));
+    } else {
+      l._distancia = null;
+    }
+  });
+  // Ordenar por distância se geolocalização ativa e sem ordenação manual
+  if (GEO_READY && !SORT_BY) {
+    SORT_BY = '_distancia';
+    SORT_DIR = 'asc';
+  }
+  renderTable(sortData(LAST_DATA));
+  renderPag();
+  carregarStats();
+  atualizarSessionUI();
+}
+
+async function carregarStats() {
+  if (!ACTIVE_SESSION_ID) return;
+  var r = await req('GET', '/leads?page=1&per_page=9999&session_id=' + encodeURIComponent(ACTIVE_SESSION_ID));
+  if (!r || !r.success) return;
+  var all  = r.data || [];
+  var cnt  = { novo:0, contatado:0, qualificado:0, descartado:0 };
+  all.forEach(function(l) { if (cnt[l.status] !== undefined) cnt[l.status]++; });
+  var total = all.length;
+  setEl('sn-all', total);
+  setEl('sn-novo', cnt.novo);
+  setEl('sn-contatado', cnt.contatado);
+  setEl('sn-qualificado', cnt.qualificado);
+  setEl('sn-descartado', cnt.descartado);
+
+  // Popula categorias
+  var cats = [...new Set(all.map(function(l) { return l.categoria; }).filter(Boolean))].sort();
+  var sel  = document.getElementById('f-cat');
+  var cur  = sel.value;
+  sel.innerHTML = '<option value="">Todas categorias</option>' +
+    cats.map(function(c) { return '<option value="' + esc(c) + '"' + (cur === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+}
+
+function setEl(id, v) { var e = document.getElementById(id); if(e) e.textContent = v; }
+
+function setFiltro(status, btn) {
+  FILTRO_STATUS = status;
+  document.querySelectorAll('.stat').forEach(function(s) { s.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  if (ACTIVE_SESSION_ID) carregar(1);
+}
+
+function verTodosProspects() {
+  window.location.href = 'lista_leads.html';
+}
+
+function atualizarSessionUI() {
+  var infoSpan = document.getElementById('session-filter-info');
+  if (ACTIVE_SESSION_ID) {
+    infoSpan.textContent = '🔍 Resultados desta busca';
+    infoSpan.style.display = '';
+  } else {
+    infoSpan.style.display = 'none';
+  }
+}
+
+function renderEmpty() {
+  var tbody = document.getElementById('leads-tbody');
+  tbody.innerHTML = '<tr><td colspan="8"><div class="empty">'
+    + '<div class="empty-ic">🔍</div>'
+    + '<div style="font-size:15px;font-weight:700;color:var(--t2);margin-bottom:6px">Use a busca acima para prospectar novos contatos</div>'
+    + '<div style="font-size:12px;color:var(--t3)">Os resultados aparecerão aqui durante a busca</div>'
+    + '</div></td></tr>';
+  document.getElementById('btn-export').style.display = 'none';
+  document.getElementById('btn-export-sel').style.display = 'none';
+  document.getElementById('pag').innerHTML = '';
+  setEl('sn-all', '0'); setEl('sn-novo', '0'); setEl('sn-contatado', '0');
+  setEl('sn-qualificado', '0'); setEl('sn-descartado', '0');
+}
+
+// ── Render tabela ─────────────────────────────────────────────────────────────
+var STATUS_LABEL = { novo:'🆕 Novo', contatado:'📞 Contatado', qualificado:'✅ Qualificado', descartado:'🚫 Descartado' };
+var STATUS_CLS   = { novo:'pn', contatado:'pc', qualificado:'pq', descartado:'pd' };
+
+function renderTable(items) {
+  var tbody = document.getElementById('leads-tbody');
+
+  // Aplicar filtro de distância client-side
+  var distMax = parseFloat(document.getElementById('f-dist').value) || 0;
+  var filtered = items;
+  if (distMax && GEO_READY) {
+    filtered = items.filter(function(l) {
+      if (!l.lat || !l.lng) return false; // sem coordenadas fica fora quando filtro ativo
+      return l._distancia !== null && l._distancia <= distMax;
+    });
+    // Adicionar sem coords no final
+    var semCoords = items.filter(function(l) { return !l.lat || !l.lng; });
+    filtered = filtered.concat(semCoords);
+  }
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-ic">🎯</div>'
+      + (FILTRO_STATUS ? 'Nenhum lead com este status.' : distMax ? 'Nenhum prospect nesta distância.' : 'Nenhum lead encontrado.') + '<br>'
+      + '<span style="font-size:12px">Use a busca acima para prospectar novos contatos.</span></div></td></tr>';
+    document.getElementById('btn-export').style.display = 'none';
+    document.getElementById('btn-export-sel').style.display = 'none';
+    return;
+  }
+  document.getElementById('btn-export').style.display = '';
+  document.getElementById('btn-export-sel').style.display = '';
+
+  tbody.innerHTML = filtered.map(function(l) {
+    // Nome com link para site
+    var nomeHtml;
+    if (l.website) {
+      nomeHtml = '<a href="' + esc(l.website) + '" target="_blank" style="font-weight:700;font-size:13px;color:var(--bl);text-decoration:none" title="' + esc(l.website) + '">' + esc(l.nome) + ' 🔗</a>';
+    } else {
+      nomeHtml = '<span style="font-weight:700;font-size:13px">' + esc(l.nome) + '</span>';
+    }
+
+    // Telefone
+    var phone = l.telefone ? '<a href="tel:' + esc(l.telefone) + '" style="color:inherit;text-decoration:none">'
+      + esc(l.telefone) + '</a>' : '<span style="color:var(--t3)">–</span>';
+
+    // Distância
+    var distHtml;
+    if (l._distancia !== null && l._distancia !== undefined) {
+      distHtml = distIcon(l._distancia) + ' ' + formatDist(l._distancia);
+    } else {
+      distHtml = '<span style="color:var(--t3)">–</span>';
+    }
+
+    // Mapa URL
+    var mapUrl = (l.lat && l.lng)
+      ? 'https://www.google.com/maps?q=' + l.lat + ',' + l.lng
+      : 'https://www.google.com/maps/search/' + encodeURIComponent((l.nome || '') + ' ' + (l.cidade || ''));
+
+    return '<tr>'
+      + '<td><input type="checkbox" class="chk-lead" value="' + l.id + '" onchange="atualizarSelecao()"/></td>'
+      + '<td>' + nomeHtml + '</td>'
+      + '<td class="mono" style="font-size:12px">' + phone + '</td>'
+      + '<td style="font-size:12px">' + esc(l.cidade || '–') + '</td>'
+      + '<td style="font-size:12px">' + esc(l.bairro || '–') + '</td>'
+      + '<td style="font-size:12px">' + distHtml + '</td>'
+      + '<td><span class="pill ' + (STATUS_CLS[l.status] || 'pn') + '">' + (STATUS_LABEL[l.status] || esc(l.status)) + '</span></td>'
+      + '<td style="text-align:right;white-space:nowrap">'
+        + '<button class="btn btn-g btn-sm" onclick="openLM(' + l.id + ')" title="Editar" style="padding:4px 8px;font-size:13px">✏️</button> '
+        + '<button class="btn btn-sm" onclick="exportarParaBroadcast([' + l.id + '])" title="Transmissão" style="background:var(--grs);color:var(--gr);padding:4px 8px;font-size:13px">📤</button> '
+        + '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm" title="Google Maps" style="background:#e8f0fe;color:var(--bl);padding:4px 8px;font-size:13px;text-decoration:none">🗺️</a> '
+        + '<button class="btn btn-sm" onclick="deletarLead(' + l.id + ',\'' + esc(l.nome).replace(/'/g,"\\'") + '\')" title="Excluir" style="background:var(--rds);color:var(--rd);padding:4px 8px;font-size:13px">🗑️</button>'
+      + '</td></tr>';
+  }).join('');
+
+  // Sincroniza checkbox do cabeçalho
+  document.getElementById('chk-head').checked = false;
+  document.getElementById('chk-all').checked  = false;
+
+  // Atualizar info do filtro de distância
+  var distInfo = document.getElementById('f-dist-info');
+  if (distMax && GEO_READY) {
+    var countInRange = filtered.filter(function(l) { return l._distancia !== null && l._distancia <= distMax; }).length;
+    distInfo.textContent = 'Mostrando ' + countInRange + ' prospects em até ' + distMax + 'km';
+    distInfo.style.display = '';
+  } else {
+    distInfo.style.display = 'none';
+  }
+}
+
+function renderPag() {
+  var el = document.getElementById('pag');
+  if (TOTAL_PAGES <= 1) { el.innerHTML = ''; return; }
+  var h = '';
+  for (var p = 1; p <= TOTAL_PAGES; p++) {
+    h += '<button class="btn btn-sm ' + (p === CURRENT_PAGE ? 'btn-p' : 'btn-g') + '" onclick="carregar(' + p + ')">' + p + '</button>';
+  }
+  el.innerHTML = h;
+}
+
+// ── Seleção ───────────────────────────────────────────────────────────────────
+function toggleAll(cb) {
+  document.querySelectorAll('.chk-lead').forEach(function(c) { c.checked = cb.checked; });
+  document.getElementById('chk-head').checked = cb.checked;
+  document.getElementById('chk-all').checked  = cb.checked;
+  atualizarSelecao();
+}
+
+function atualizarSelecao() {
+  var n = document.querySelectorAll('.chk-lead:checked').length;
+  var btnDel = document.getElementById('btn-del-sel');
+  btnDel.style.display = n > 0 ? '' : 'none';
+}
+
+function getSelected() {
+  return Array.from(document.querySelectorAll('.chk-lead:checked')).map(function(c) { return parseInt(c.value); });
+}
+
+// ── Lead modal ────────────────────────────────────────────────────────────────
+async function openLM(id) {
+  document.getElementById('m-lead-title').textContent = id ? '✏️ Editar Contato' : '🎯 Novo Contato';
+  document.getElementById('l-id').value = id || '';
+  ['l-nome','l-tel','l-email','l-cidade','l-estado','l-end','l-numero','l-compl','l-bairro','l-cep','l-cat','l-site','l-notas'].forEach(function(i) {
+    var e = document.getElementById(i); if(e) e.value = '';
+  });
+  document.getElementById('l-status').value = 'novo';
+  document.getElementById('l-fonte').value  = 'manual';
+  document.getElementById('btn-export-um').style.display = 'none';
+  document.getElementById('sec-hist').style.display = 'none';
+  document.getElementById('sec-agenda').style.display = 'none';
+
+  if (id) {
+    var r = await req('GET', '/leads?page=1&search=' + encodeURIComponent(id));
+    // Fallback: busca por ID direto não existe, usa lista
+    // Busca all e filtra
+    var r2 = await req('GET', '/leads?page=1&per_page=9999');
+    var lead = null;
+    if (r2 && r2.data) lead = r2.data.find(function(l) { return l.id == id; });
+    if (lead) {
+      var sv = function(eid, v) { var e = document.getElementById(eid); if(e) e.value = v || ''; };
+      sv('l-nome', lead.nome); sv('l-tel', lead.telefone); sv('l-email', lead.email);
+      sv('l-cidade', lead.cidade); sv('l-estado', lead.estado); sv('l-end', lead.endereco);
+      sv('l-numero', lead.numero); sv('l-compl', lead.complemento); sv('l-bairro', lead.bairro); sv('l-cep', lead.cep);
+      sv('l-cat', lead.categoria); sv('l-site', lead.website); sv('l-notas', lead.notas);
+      document.getElementById('l-status').value = lead.status || 'novo';
+      document.getElementById('l-fonte').value  = lead.fonte  || 'manual';
+      document.getElementById('btn-export-um').style.display = '';
+      document.getElementById('sec-hist').style.display = '';
+      document.getElementById('sec-agenda').style.display = '';
+      EXPORT_UM_ID = id;
+      carregarHistorico(id);
+      carregarAgendamentos(id);
+    }
+  }
+  abrir('m-lead');
+}
+
+async function salvarLead() {
+  var nome = (document.getElementById('l-nome').value || '').trim();
+  if (!nome) { toast('Nome é obrigatório', 'err'); return; }
+  var id = document.getElementById('l-id').value;
+  var gv = function(eid) { var e = document.getElementById(eid); return e ? e.value.trim() : ''; };
+  var body = {
+    nome: nome, telefone: gv('l-tel'), email: gv('l-email'),
+    cidade: gv('l-cidade'), estado: gv('l-estado'), endereco: gv('l-end'),
+    numero: gv('l-numero'), complemento: gv('l-compl'), bairro: gv('l-bairro'), cep: gv('l-cep'),
+    categoria: gv('l-cat'), website: gv('l-site'), notas: gv('l-notas'),
+    status: document.getElementById('l-status').value,
+    fonte:  document.getElementById('l-fonte').value,
+  };
+  var r = id ? await req('PUT', '/leads/' + id, body) : await req('POST', '/leads', body);
+  if (r && r.success) {
+    toast(id ? 'Lead atualizado!' : 'Lead criado!', 'ok');
+    fechar('m-lead');
+    carregar(CURRENT_PAGE);
+  } else {
+    toast((r && r.error) || 'Erro ao salvar', 'err');
+  }
+}
+
+async function deletarLead(id, nome) {
+  if (!confirm('Excluir o lead "' + nome + '"?')) return;
+  var r = await req('DELETE', '/leads/' + id);
+  if (r && r.success) { toast('Lead excluído', 'ok'); carregar(CURRENT_PAGE); }
+  else toast((r && r.error) || 'Erro', 'err');
+}
+
+async function deletarSelecionados() {
+  var ids = getSelected();
+  if (!ids.length) { toast('Nenhum contato selecionado', 'warn'); return; }
+  if (!confirm('Excluir ' + ids.length + ' contato(s) selecionado(s)? Esta ação não pode ser desfeita.')) return;
+  var r = await req('POST', '/leads/bulk-delete', { ids: ids });
+  if (r && r.success) {
+    toast(r.message || (r.data.deleted + ' contato(s) excluído(s)'), 'ok');
+    carregar(CURRENT_PAGE);
+  } else {
+    toast((r && r.error) || 'Erro ao excluir', 'err');
+  }
+}
+
+// ── Exportar para transmissão ─────────────────────────────────────────────────
+async function exportarSelecionados() {
+  var ids = getSelected();
+  if (!ids.length) { toast('Selecione pelo menos um lead', 'warn'); return; }
+  exportarParaBroadcast(ids);
+}
+
+function exportarUm() {
+  if (EXPORT_UM_ID) exportarParaBroadcast([EXPORT_UM_ID]);
+}
+
+async function exportarParaBroadcast(ids) {
+  EXPORT_IDS    = ids;
+  EXPORT_BC_ID  = null;
+  document.getElementById('exp-cnt').textContent = ids.length;
+  document.getElementById('btn-conf-exp').disabled = true;
+
+  // Carrega listas de transmissão
+  var r = await req('GET', '/broadcasts?page=1');
+  var lista = document.getElementById('bc-list');
+  if (!r || !r.success || !r.data || !r.data.length) {
+    lista.innerHTML = '<div style="text-align:center;padding:20px;color:var(--t3)">Nenhuma lista de transmissão criada.</div>';
+  } else {
+    var broadcasts = r.data.filter(function(b) { return b.status !== 'cancelled'; });
+    lista.innerHTML = broadcasts.map(function(b) {
+      var stL = {draft:'📝 Rascunho',sending:'🔄 Enviando',sent:'✅ Enviado',paused:'⏸️ Pausado',scheduled:'📅 Agendado'};
+      return '<div class="bc-item" id="bci-' + b.id + '" onclick="selBC(' + b.id + ')">'
+        + '<div style="flex:1">'
+          + '<div style="font-weight:700;font-size:13px">' + esc(b.name) + '</div>'
+          + '<div style="font-size:11px;color:var(--t3)">'
+            + (stL[b.status] || b.status) + ' • ' + (b.total_contacts || 0) + ' contatos'
+          + '</div>'
+        + '</div>'
+        + '<input type="radio" name="bc-radio" value="' + b.id + '" style="accent-color:var(--bl)"/>'
+      + '</div>';
+    }).join('');
+  }
+  abrir('m-export');
+}
+
+function selBC(id) {
+  EXPORT_BC_ID = id;
+  document.querySelectorAll('.bc-item').forEach(function(e) { e.classList.remove('on'); });
+  var el = document.getElementById('bci-' + id); if(el) el.classList.add('on');
+  var rb = document.querySelector('#bci-' + id + ' input[type=radio]'); if(rb) rb.checked = true;
+  document.getElementById('btn-conf-exp').disabled = false;
+}
+
+async function confirmarExport() {
+  if (!EXPORT_BC_ID || !EXPORT_IDS.length) return;
+  var r = await req('POST', '/leads/import-to-broadcast/' + EXPORT_BC_ID, { ids: EXPORT_IDS });
+  if (r && r.success) {
+    toast('✅ ' + r.data.added + ' adicionados, ' + r.data.skipped + ' ignorados', 'ok');
+    fechar('m-export');
+    carregar(CURRENT_PAGE);
+  } else {
+    toast((r && r.error) || 'Erro ao exportar', 'err');
+  }
+}
+
+// ── Busca automática (SSE) com sessões ───────────────────────────────────────
+var _currentSessionId = null;
+var _pauseRequested = false;
+
+// Verificar sessão pausada ao carregar
+(function checkPausedSession() {
+  var sid = localStorage.getItem('zc_search_session');
+  var info = localStorage.getItem('zc_search_info');
+  if (sid && info) {
+    try {
+      var d = JSON.parse(info);
+      ACTIVE_SESSION_ID = sid; // Filtra tabela pela sessão pausada
+      var banner = document.getElementById('resume-banner');
+      var infoEl = document.getElementById('resume-info');
+      if (banner && infoEl) {
+        infoEl.textContent = '"' + d.termo + '" em ' + (d.cidade || 'todos') + ' — ' + d.salvos + ' salvos, ' + d.pulados + ' pulados';
+        banner.style.display = 'block';
+      }
+    } catch(e) { localStorage.removeItem('zc_search_session'); localStorage.removeItem('zc_search_info'); }
+  }
+})();
+
+function showResumeUI(motivo, salvos) {
+  // Mostrar mensagem de pausa/erro na área de progresso
+  var resumeMsg = document.getElementById('prog-resume-msg');
+  if (resumeMsg) {
+    resumeMsg.textContent = motivo + (salvos ? ' — ' + salvos + ' contatos salvos até agora' : '');
+    resumeMsg.style.display = 'block';
+  }
+  // Esconder botões ativos, mostrar botões de retomar
+  document.getElementById('prog-btns-active').style.display = 'none';
+  document.getElementById('prog-btns-resume').style.display = 'flex';
+  document.getElementById('prog-title').textContent = '⏸ Busca pausada';
+  // Também mostrar banner de retomada no topo
+  var banner = document.getElementById('resume-banner');
+  if (banner) banner.style.display = 'block';
+}
+
+function retomarBusca() {
+  var sid = localStorage.getItem('zc_search_session');
+  var info = localStorage.getItem('zc_search_info');
+  if (!sid || !info) { toast('Nenhuma sessão para retomar', 'warn'); return; }
+  try {
+    var d = JSON.parse(info);
+    document.getElementById('sq-query').value = d.termo || '';
+    document.getElementById('sq-where').value = d.cidade || '';
+    document.getElementById('sq-limit').value = String(d.limite || 20);
+    ACTIVE_SESSION_ID = sid;
+    _savedCountSinceRefresh = 0;
+    conectarSSE(d.termo, d.cidade, d.limite, sid);
+    document.getElementById('resume-banner').style.display = 'none';
+  } catch(e) { toast('Erro ao retomar', 'err'); }
+}
+
+function descartarSessao() {
+  var sid = localStorage.getItem('zc_search_session');
+  if (sid) {
+    req('DELETE', '/leads/sessions/' + encodeURIComponent(sid));
+  }
+  localStorage.removeItem('zc_search_session');
+  localStorage.removeItem('zc_search_info');
+  ACTIVE_SESSION_ID = null;
+  document.getElementById('resume-banner').style.display = 'none';
+  toast('Sessão descartada', 'ok');
+  carregar(1);
+}
+
+function iniciarBusca() {
+  var query = (document.getElementById('sq-query').value || '').trim();
+  if (!query) { toast('Informe o que buscar', 'warn'); return; }
+  var where = (document.getElementById('sq-where').value || '').trim();
+  var limit = document.getElementById('sq-limit').value || '20';
+  var sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  ACTIVE_SESSION_ID = sessionId;
+  _savedCountSinceRefresh = 0;
+  conectarSSE(query, where, parseInt(limit), sessionId);
+}
+
+function conectarSSE(query, where, limit, sessionId) {
+  if (_searchES) { try { _searchES.close(); } catch(e){} _searchES = null; }
+
+  _currentSessionId = sessionId;
+  _pauseRequested = false;
+
+  // Salvar sessão no localStorage
+  localStorage.setItem('zc_search_session', sessionId);
+  localStorage.setItem('zc_search_info', JSON.stringify({
+    termo: query, cidade: where, limite: limit, salvos: 0, pulados: 0
+  }));
+
+  var pb = document.getElementById('prog-box');
+  pb.style.display = 'block';
+  document.getElementById('prog-log').innerHTML = '';
+  document.getElementById('prog-bar').style.width = '0%';
+  document.getElementById('ps-saved').textContent = '0';
+  document.getElementById('ps-skip').textContent  = '0';
+  document.getElementById('ps-errs').textContent  = '0';
+  document.getElementById('ps-pct').textContent   = '0';
+  document.getElementById('prog-title').textContent = 'Conectando...';
+  document.getElementById('btn-buscar').disabled = true;
+  document.getElementById('btn-cancelar').disabled = false;
+  document.getElementById('btn-pausar').disabled = false;
+  document.getElementById('btn-pausar').style.display = '';
+  document.getElementById('resume-banner').style.display = 'none';
+
+  var url = 'leads_search.php?token=' + encodeURIComponent(TOK)
+    + '&query=' + encodeURIComponent(query)
+    + '&where=' + encodeURIComponent(where)
+    + '&limit=' + limit
+    + '&session_id=' + encodeURIComponent(sessionId);
+
+  _searchES = new EventSource(url);
+
+  function addLog(msg, color) {
+    var d = document.createElement('div');
+    d.style.color = color || '#94a3b8';
+    d.textContent = new Date().toLocaleTimeString('pt-BR') + ' ' + msg;
+    var log = document.getElementById('prog-log');
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // Evento: inicio
+  _searchES.addEventListener('inicio', function(e) {
+    var d = JSON.parse(e.data);
+    var msg = d.retomando
+      ? 'Retomando busca: "' + d.termo + '" (' + d.ja_salvos + ' já salvos)'
+      : 'Buscando "' + d.termo + '"' + (d.cidade ? ' em ' + d.cidade : '') + ' — limite ' + d.limite;
+    document.getElementById('prog-title').textContent = 'Buscando...';
+    if (d.retomando) {
+      document.getElementById('ps-saved').textContent = d.ja_salvos || 0;
+      document.getElementById('ps-skip').textContent  = d.ja_pulados || 0;
+    }
+    addLog(msg, '#60a5fa');
+  });
+
+  // Evento: progresso (cada lead individual)
+  _searchES.addEventListener('progresso', function(e) {
+    var d = JSON.parse(e.data);
+    document.getElementById('prog-bar').style.width = (d.pct || 0) + '%';
+    document.getElementById('ps-saved').textContent = d.total_salvos || 0;
+    document.getElementById('ps-skip').textContent  = d.total_pulados || 0;
+    document.getElementById('ps-errs').textContent  = d.total_erros || 0;
+    document.getElementById('ps-pct').textContent   = d.pct || 0;
+    document.getElementById('prog-title').textContent = 'Buscando... ' + (d.pct || 0) + '%';
+
+    // Atualizar localStorage
+    try {
+      var info = JSON.parse(localStorage.getItem('zc_search_info') || '{}');
+      info.salvos = d.total_salvos || 0;
+      info.pulados = d.total_pulados || 0;
+      localStorage.setItem('zc_search_info', JSON.stringify(info));
+    } catch(ex) {}
+
+    var color = '#e2e8f0';
+    var msg = d.message || '';
+    if (msg.startsWith('✅'))      color = '#34d399';
+    else if (msg.startsWith('⚠️')) color = '#fbbf24';
+    else if (msg.startsWith('❌')) color = '#f87171';
+    else if (msg.startsWith('⏭️')) color = '#64748b';
+    addLog(msg, color);
+
+    // Atualiza tabela: no 1o lead salvo e depois a cada 3
+    if (d.acao === 'salvo' || d.acao === 'salvo_sem_tel') {
+      _savedCountSinceRefresh++;
+      if (_savedCountSinceRefresh === 1 || _savedCountSinceRefresh % 3 === 0) {
+        carregar(1);
+      }
+    }
+  });
+
+  // Evento: pagina
+  _searchES.addEventListener('pagina', function(e) {
+    var d = JSON.parse(e.data);
+    addLog('📄 Página ' + d.numero + ': ' + d.resultados + ' resultados' + (d.tem_proxima ? ' (mais páginas disponíveis)' : ''), '#60a5fa');
+  });
+
+  // Evento: variacao
+  _searchES.addEventListener('variacao', function(e) {
+    var d = JSON.parse(e.data);
+    addLog('🔄 Variação ' + d.numero + '/' + d.total + ': "' + d.query + '"', '#a78bfa');
+  });
+
+  // Evento: erro
+  _searchES.addEventListener('error', function(e) {
+    try { var d = JSON.parse(e.data); addLog(d.message, '#f87171'); } catch(ex) {}
+  });
+
+  // Evento: pausado (pelo servidor)
+  _searchES.addEventListener('pausado', function(e) {
+    _searchES.close(); _searchES = null;
+    var d = JSON.parse(e.data);
+    if (d.total_salvos !== undefined) document.getElementById('ps-saved').textContent = d.total_salvos;
+    if (d.total_pulados !== undefined) document.getElementById('ps-skip').textContent = d.total_pulados;
+    if (d.total_erros !== undefined) document.getElementById('ps-errs').textContent = d.total_erros;
+    addLog('⏸ ' + d.motivo, '#fbbf24');
+    if (d.pode_retomar) {
+      try {
+        var info = JSON.parse(localStorage.getItem('zc_search_info') || '{}');
+        info.salvos = d.total_salvos || info.salvos || 0;
+        info.pulados = d.total_pulados || info.pulados || 0;
+        localStorage.setItem('zc_search_info', JSON.stringify(info));
+      } catch(ex) {}
+      showResumeUI('⏸ ' + d.motivo, d.total_salvos || 0);
+    } else {
+      document.getElementById('prog-title').textContent = '❌ Erro';
+      document.getElementById('prog-btns-active').style.display = 'none';
+      document.getElementById('prog-btns-resume').style.display = 'none';
+      localStorage.removeItem('zc_search_session');
+      localStorage.removeItem('zc_search_info');
+      toast(d.motivo, 'err');
+    }
+    document.getElementById('btn-buscar').disabled = false;
+    carregar(1);
+  });
+
+  // Evento: concluido
+  _searchES.addEventListener('concluido', function(e) {
+    _searchES.close(); _searchES = null;
+    var d = JSON.parse(e.data);
+    document.getElementById('prog-bar').style.width = '100%';
+    document.getElementById('prog-title').textContent = '✅ Concluído!';
+    document.getElementById('btn-buscar').disabled = false;
+    document.getElementById('btn-pausar').style.display = 'none';
+    document.getElementById('btn-cancelar').disabled = true;
+    addLog('✅ ' + d.total_salvos + ' salvos, ' + d.total_pulados + ' pulados, ' + d.total_erros + ' erros', '#34d399');
+    toast('✅ ' + d.total_salvos + ' contatos salvos!', 'ok');
+    localStorage.removeItem('zc_search_session');
+    localStorage.removeItem('zc_search_info');
+    carregar(1);
+  });
+
+  // Queda de conexão SSE
+  _searchES.onerror = function() {
+    if (!_searchES || _searchES.readyState === EventSource.CLOSED) {
+      document.getElementById('btn-buscar').disabled = false;
+      return;
+    }
+    // Conexão perdida — sessão fica pausada automaticamente no servidor (shutdown handler)
+    _searchES.close(); _searchES = null;
+    document.getElementById('btn-buscar').disabled = false;
+    var salvos = parseInt(document.getElementById('ps-saved').textContent) || 0;
+    addLog('⚠️ Conexão perdida — busca pausada automaticamente', '#fbbf24');
+    showResumeUI('⚠️ Conexão perdida durante a busca', salvos);
+    toast('Conexão perdida — clique em "Retomar" para continuar', 'warn');
+    carregar(1);
+  };
+}
+
+function pausarBusca() {
+  _pauseRequested = true;
+  if (_searchES) { _searchES.close(); _searchES = null; }
+  document.getElementById('prog-title').textContent = '⏸ Pausado pelo usuário';
+  document.getElementById('btn-buscar').disabled = false;
+  document.getElementById('btn-pausar').style.display = 'none';
+  document.getElementById('btn-cancelar').disabled = true;
+  toast('Busca pausada — pode retomar depois', 'warn');
+  var banner = document.getElementById('resume-banner');
+  if (banner) banner.style.display = 'block';
+  carregar(1);
+}
+
+function cancelarBusca() {
+  if (_searchES) { _searchES.close(); _searchES = null; }
+  document.getElementById('prog-title').textContent = '⛔ Cancelado';
+  document.getElementById('btn-buscar').disabled = false;
+  document.getElementById('btn-pausar').style.display = 'none';
+  document.getElementById('btn-cancelar').disabled = true;
+  // Limpar sessão
+  var sid = localStorage.getItem('zc_search_session');
+  if (sid) { req('DELETE', '/leads/sessions/' + encodeURIComponent(sid)); }
+  localStorage.removeItem('zc_search_session');
+  localStorage.removeItem('zc_search_info');
+  ACTIVE_SESSION_ID = null;
+  toast('Busca cancelada', 'warn');
+  carregar(1);
+}
+
+
+// ── Exportar CSV ──────────────────────────────────────────────────────────────
+async function exportCSV() {
+  var csvFilter = ACTIVE_SESSION_ID
+    ? '&session_id=' + encodeURIComponent(ACTIVE_SESSION_ID)
+    : '&somente_busca=1';
+  var r = await req('GET', '/leads?page=1&per_page=9999' + csvFilter
+    + (FILTRO_STATUS ? '&status=' + encodeURIComponent(FILTRO_STATUS) : '')
+    + ((document.getElementById('f-search').value||'').trim() ? '&search=' + encodeURIComponent(document.getElementById('f-search').value.trim()) : '')
+  );
+  if (!r || !r.success || !r.data || !r.data.length) { toast('Nenhum lead para exportar', 'warn'); return; }
+
+  var rows = [['Nome','Telefone','Email','Cidade','Estado','Endereço','Categoria','Website','Avaliação','Total Avaliações','Status','Fonte','Notas']];
+  r.data.forEach(function(l) {
+    rows.push([l.nome,l.telefone,l.email,l.cidade,l.estado,l.endereco,l.categoria,l.website,l.avaliacao,l.total_avaliacoes,l.status,l.fonte,l.notas]);
+  });
+  var csv = rows.map(function(row) {
+    return row.map(function(v) {
+      var s = (v == null ? '' : String(v)).replace(/"/g, '""');
+      return '"' + s + '"';
+    }).join(';');
+  }).join('\r\n');
+  var bom  = '\uFEFF';
+  var blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+  var a    = document.createElement('a');
+  a.href   = URL.createObjectURL(blob);
+  a.download = 'leads_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ── Historico de leads ───────────────────────────────────────────────────────
+var HIST_TIPO_LABEL = {nota:'📝 Nota',ligacao:'📞 Ligação',email:'📧 E-mail',whatsapp:'💬 WhatsApp',reuniao:'🤝 Reunião',outro:'📌 Outro'};
+
+async function carregarHistorico(leadId) {
+  var r = await req('GET', '/leads/' + leadId + '/historicos');
+  var el = document.getElementById('hist-list');
+  if (!r || !r.success || !r.data || !r.data.length) {
+    el.innerHTML = '<div style="color:var(--t3);padding:8px;text-align:center">Nenhum histórico ainda.</div>';
+    return;
+  }
+  el.innerHTML = r.data.map(function(h) {
+    var dt = h.created_at ? h.created_at.substring(0,16).replace('T',' ') : '';
+    var usr = h.user_name ? ' por ' + esc(h.user_name) : '';
+    return '<div style="padding:6px 8px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:flex-start">'
+      + '<div><span style="font-weight:700">' + (HIST_TIPO_LABEL[h.tipo] || h.tipo) + '</span> '
+      + esc(h.descricao)
+      + '<div style="font-size:10px;color:var(--t3);margin-top:2px">' + dt + usr + '</div></div>'
+      + '<button onclick="delHistorico(' + h.lead_id + ',' + h.id + ')" style="background:none;border:none;cursor:pointer;color:var(--rd);font-size:11px" title="Excluir">✕</button>'
+      + '</div>';
+  }).join('');
+}
+
+async function addHistorico() {
+  var leadId = document.getElementById('l-id').value;
+  if (!leadId) return;
+  var desc = (document.getElementById('h-desc').value || '').trim();
+  if (!desc) { toast('Descreva a interação', 'warn'); return; }
+  var tipo = document.getElementById('h-tipo').value;
+  var r = await req('POST', '/leads/' + leadId + '/historicos', { descricao: desc, tipo: tipo });
+  if (r && r.success) {
+    document.getElementById('h-desc').value = '';
+    toast('Histórico adicionado', 'ok');
+    carregarHistorico(leadId);
+  } else {
+    toast((r && r.error) || 'Erro', 'err');
+  }
+}
+
+async function delHistorico(leadId, hid) {
+  if (!confirm('Excluir este registro?')) return;
+  var r = await req('DELETE', '/leads/' + leadId + '/historicos/' + hid);
+  if (r && r.success) { toast('Removido', 'ok'); carregarHistorico(leadId); }
+  else toast('Erro', 'err');
+}
+
+// ── Agendamento de leads ─────────────────────────────────────────────────────
+async function agendarContato() {
+  var leadId = document.getElementById('l-id').value;
+  if (!leadId) return;
+  var title = (document.getElementById('ag-title').value || '').trim();
+  var data  = document.getElementById('ag-data').value;
+  if (!title || !data) { toast('Título e data são obrigatórios', 'warn'); return; }
+  var r = await req('POST', '/leads/' + leadId + '/agendar', {
+    title: title,
+    scheduled_at: data,
+    type: document.getElementById('ag-tipo').value,
+    description: (document.getElementById('ag-obs').value || '').trim()
+  });
+  if (r && r.success) {
+    document.getElementById('ag-title').value = '';
+    document.getElementById('ag-data').value = '';
+    document.getElementById('ag-obs').value = '';
+    toast('Contato agendado!', 'ok');
+    carregarHistorico(leadId);
+    carregarAgendamentos(leadId);
+  } else {
+    toast((r && r.error) || 'Erro', 'err');
+  }
+}
+
+async function carregarAgendamentos(leadId) {
+  var r = await req('GET', '/leads/' + leadId + '/agendamentos');
+  var el = document.getElementById('ag-list');
+  if (!r || !r.success || !r.data || !r.data.length) {
+    el.innerHTML = '<div style="color:var(--t3);padding:8px;text-align:center">Nenhum agendamento.</div>';
+    return;
+  }
+  el.innerHTML = r.data.map(function(s) {
+    var dt = s.scheduled_at ? s.scheduled_at.substring(0,16).replace('T',' ') : '';
+    var tipo = {followup:'🔄',call:'📞',message:'💬',task:'📋',reminder:'⏰'}[s.type] || '📌';
+    return '<div style="padding:6px 8px;border-bottom:1px solid var(--bdr)">'
+      + '<span style="font-weight:700">' + tipo + ' ' + esc(s.title) + '</span>'
+      + '<div style="font-size:10px;color:var(--t3);margin-top:2px">📅 ' + dt + (s.description ? ' — ' + esc(s.description) : '') + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+// ── Importar Arquivo ─────────────────────────────────────────────────────────
+var _importFile = null;
+var _importAnalise = null;
+
+function abrirImportModal() {
+  _importFile = null;
+  _importAnalise = null;
+  document.getElementById('imp-modal').style.display = 'flex';
+  document.getElementById('imp-step-upload').style.display = 'block';
+  document.getElementById('imp-step-map').style.display = 'none';
+  document.getElementById('imp-step-result').style.display = 'none';
+  document.getElementById('imp-fonte').value = '';
+  document.getElementById('imp-fonte-err').style.display = 'none';
+  document.getElementById('imp-file-info').textContent = '';
+  document.getElementById('imp-file-input').value = '';
+  document.getElementById('imp-drop-zone').classList.remove('imp-file-selected');
+  document.getElementById('imp-drop-label').textContent = 'Arraste o arquivo aqui ou clique para selecionar';
+  document.getElementById('imp-btn-analisar').disabled = true;
+}
+
+function fecharImportModal() {
+  document.getElementById('imp-modal').style.display = 'none';
+}
+
+function impFileSelected(files) {
+  if (!files || !files.length) return;
+  var f = files[0];
+  var ext = f.name.split('.').pop().toLowerCase();
+  if (!['csv', 'txt', 'xlsx', 'xls'].includes(ext)) { toast('Formato não suportado. Use CSV, TXT ou XLSX.', 'err'); return; }
+  if (f.size > 5 * 1024 * 1024) { toast('Arquivo muito grande (máx 5MB).', 'err'); return; }
+  _importFile = f;
+  document.getElementById('imp-drop-zone').classList.add('imp-file-selected');
+  document.getElementById('imp-drop-label').textContent = f.name;
+  document.getElementById('imp-file-info').textContent = (f.size / 1024).toFixed(1) + ' KB';
+  document.getElementById('imp-btn-analisar').disabled = false;
+}
+
+async function analisarArquivo() {
+  var fonte = (document.getElementById('imp-fonte').value || '').trim();
+  if (!fonte) {
+    document.getElementById('imp-fonte-err').style.display = 'block';
+    document.getElementById('imp-fonte').focus();
+    return;
+  }
+  document.getElementById('imp-fonte-err').style.display = 'none';
+  if (!_importFile) { toast('Selecione um arquivo', 'warn'); return; }
+
+  document.getElementById('imp-btn-analisar').disabled = true;
+  document.getElementById('imp-btn-analisar').textContent = 'Analisando...';
+
+  var fd = new FormData();
+  fd.append('file', _importFile);
+
+  try {
+    var r = await fetch(API + '/leads/import-file?_token=' + encodeURIComponent(TOK), {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + TOK },
+      body: fd
+    });
+    var json = await r.json();
+    if (!json.success) { toast(json.error || 'Erro na análise', 'err'); return; }
+
+    _importAnalise = json.data;
+    renderMapeamento();
+    document.getElementById('imp-step-upload').style.display = 'none';
+    document.getElementById('imp-step-map').style.display = 'block';
+  } catch(e) {
+    toast('Erro de conexão', 'err');
+  } finally {
+    document.getElementById('imp-btn-analisar').disabled = false;
+    document.getElementById('imp-btn-analisar').textContent = 'Analisar arquivo';
+  }
+}
+
+function renderMapeamento() {
+  var d = _importAnalise;
+  var camposOpcoes = ['(ignorar)', 'nome', 'telefone', 'email', 'cidade', 'estado', 'bairro', 'endereco', 'categoria', 'website', 'descricao', 'notas'];
+  var camposLabel = {'(ignorar)':'(ignorar)','nome':'Nome','telefone':'Telefone','email':'E-mail','cidade':'Cidade','estado':'Estado','bairro':'Bairro','endereco':'Endereço','categoria':'Categoria','website':'Website','descricao':'Descrição','notas':'Notas'};
+
+  document.getElementById('imp-total-linhas').textContent = d.total_linhas + ' linhas encontradas no arquivo';
+
+  var tbody = document.getElementById('imp-map-body');
+  tbody.innerHTML = '';
+  d.headers.forEach(function(h, i) {
+    var sugestao = d.sugestoes[h] || '(ignorar)';
+    var exemplo = d.preview.length > 0 ? (d.preview[0][h] || '') : '';
+    var tr = document.createElement('tr');
+    var isSugerido = sugestao !== '(ignorar)';
+    tr.innerHTML = '<td style="font-weight:700;color:var(--t1)">' + esc(h) + '</td>'
+      + '<td style="color:var(--t3);font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(exemplo) + '</td>'
+      + '<td><select class="fc imp-map-sel" data-header="' + esc(h) + '" style="padding:5px 8px;font-size:12px" onchange="validarMapeamento()">'
+      + camposOpcoes.map(function(c) {
+          return '<option value="' + c + '"' + (c === sugestao ? ' selected' : '') + '>' + camposLabel[c] + (c === sugestao && isSugerido ? ' ✨' : '') + '</option>';
+        }).join('')
+      + '</select></td>';
+    tbody.appendChild(tr);
+  });
+
+  // Preview
+  var prevEl = document.getElementById('imp-preview-body');
+  prevEl.innerHTML = '';
+  d.preview.forEach(function(row) {
+    var tr = document.createElement('tr');
+    d.headers.forEach(function(h) {
+      tr.innerHTML += '<td style="font-size:11px;color:var(--t2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(row[h] || '') + '</td>';
+    });
+    prevEl.appendChild(tr);
+  });
+  var prevHead = document.getElementById('imp-preview-head');
+  prevHead.innerHTML = '<tr>' + d.headers.map(function(h) { return '<th style="font-size:11px;font-weight:700;color:var(--t1);padding:4px 8px;text-align:left">' + esc(h) + '</th>'; }).join('') + '</tr>';
+
+  validarMapeamento();
+}
+
+function validarMapeamento() {
+  var sels = document.querySelectorAll('.imp-map-sel');
+  var temNome = false, temTel = false;
+  sels.forEach(function(s) {
+    if (s.value === 'nome') temNome = true;
+    if (s.value === 'telefone') temTel = true;
+  });
+  var btn = document.getElementById('imp-btn-confirmar');
+  var warn = document.getElementById('imp-map-warn');
+  if (!temNome && !temTel) {
+    warn.style.display = 'block';
+    btn.disabled = true;
+  } else {
+    warn.style.display = 'none';
+    btn.disabled = false;
+  }
+  btn.textContent = 'Importar ' + (_importAnalise ? _importAnalise.total_linhas : 0) + ' contatos';
+}
+
+async function confirmarImportacao() {
+  var fonte = (document.getElementById('imp-fonte').value || '').trim();
+  if (!fonte) { toast('Informe a fonte', 'warn'); return; }
+
+  // Montar mapeamento
+  var mapping = {};
+  document.querySelectorAll('.imp-map-sel').forEach(function(s) {
+    mapping[s.getAttribute('data-header')] = s.value;
+  });
+
+  var btn = document.getElementById('imp-btn-confirmar');
+  btn.disabled = true;
+  btn.textContent = 'Importando...';
+  document.getElementById('imp-progress').style.display = 'block';
+  document.getElementById('imp-progress-bar').style.width = '50%';
+
+  var fd = new FormData();
+  fd.append('file', _importFile);
+  fd.append('fonte', fonte);
+  fd.append('mapping', JSON.stringify(mapping));
+
+  try {
+    var r = await fetch(API + '/leads/import-file/confirm?_token=' + encodeURIComponent(TOK), {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + TOK },
+      body: fd
+    });
+    var json = await r.json();
+    document.getElementById('imp-progress-bar').style.width = '100%';
+
+    if (!json.success) {
+      toast(json.error || 'Erro na importação', 'err');
+      btn.disabled = false;
+      btn.textContent = 'Importar ' + (_importAnalise ? _importAnalise.total_linhas : 0) + ' contatos';
+      document.getElementById('imp-progress').style.display = 'none';
+      return;
+    }
+
+    var d = json.data;
+    document.getElementById('imp-step-map').style.display = 'none';
+    document.getElementById('imp-step-result').style.display = 'block';
+    document.getElementById('imp-result-text').innerHTML =
+      '<span style="color:#34d399;font-weight:800">✅ ' + d.total_importados + ' importados</span>'
+      + ' <span style="color:#94a3b8;margin:0 4px">|</span> '
+      + '<span style="color:#fbbf24">⏭️ ' + d.total_pulados + ' duplicatas ignoradas</span>'
+      + ' <span style="color:#94a3b8;margin:0 4px">|</span> '
+      + '<span style="color:#f87171">❌ ' + d.total_erros + ' erros</span>';
+    document.getElementById('imp-result-fonte').textContent = 'Fonte: ' + d.fonte;
+    document.getElementById('imp-result-fonte-val').value = d.fonte;
+
+    toast(d.total_importados + ' contatos importados!', 'ok');
+    carregar(1);
+  } catch(e) {
+    toast('Erro de conexão', 'err');
+    btn.disabled = false;
+    btn.textContent = 'Importar';
+    document.getElementById('imp-progress').style.display = 'none';
+  }
+}
+
+function verImportados() {
+  fecharImportModal();
+  window.location.href = 'lista_leads.html';
+}
+
+function voltarUpload() {
+  document.getElementById('imp-step-map').style.display = 'none';
+  document.getElementById('imp-step-upload').style.display = 'block';
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// Se há sessão ativa (pausada/retomada), carrega seus leads; senão mostra vazio
+if (ACTIVE_SESSION_ID) {
+  carregar(1);
+} else {
+  renderEmpty();
+}
+</script>
+
+<!-- Modal de Importação de Arquivo -->
+<div id="imp-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--sur);border-radius:var(--rl);width:100%;max-width:720px;max-height:90vh;overflow-y:auto;box-shadow:var(--shm)">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:16px;font-weight:900;color:var(--t1)">📂 Importar Arquivo de Contatos</div>
+      <button onclick="fecharImportModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--t3)">✕</button>
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div id="imp-step-upload" style="padding:20px">
+      <div style="margin-bottom:16px">
+        <label style="font-size:13px;font-weight:800;color:var(--t1);display:block;margin-bottom:6px">Fonte dos contatos *</label>
+        <input class="fc" id="imp-fonte" placeholder="Ex: Grupo Obramax, Lista Feira 2026, Indicações WhatsApp..." style="width:100%" oninput="document.getElementById('imp-fonte-err').style.display='none'"/>
+        <div id="imp-fonte-err" style="display:none;color:var(--rd);font-size:11px;font-weight:700;margin-top:4px">⚠️ Informe a fonte dos contatos antes de continuar</div>
+      </div>
+
+      <div id="imp-drop-zone" style="border:2px dashed var(--bdr);border-radius:var(--rl);padding:40px 20px;text-align:center;cursor:pointer;transition:.2s;background:var(--sur2)"
+           onclick="document.getElementById('imp-file-input').click()"
+           ondragover="event.preventDefault();this.style.borderColor='var(--bl)';this.style.background='var(--bls)'"
+           ondragleave="this.style.borderColor='var(--bdr)';this.style.background='var(--sur2)'"
+           ondrop="event.preventDefault();this.style.borderColor='var(--bdr)';this.style.background='var(--sur2)';impFileSelected(event.dataTransfer.files)">
+        <div style="font-size:32px;margin-bottom:8px">📄</div>
+        <div id="imp-drop-label" style="font-size:13px;font-weight:700;color:var(--t2)">Arraste o arquivo aqui ou clique para selecionar</div>
+        <div id="imp-file-info" style="font-size:11px;color:var(--t3);margin-top:4px"></div>
+        <div style="font-size:11px;color:var(--t3);margin-top:8px">Aceita: CSV, TXT, XLSX, XLS — Máximo: 5MB</div>
+      </div>
+      <input type="file" id="imp-file-input" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="impFileSelected(this.files)"/>
+
+      <div style="margin-top:16px;text-align:right">
+        <button class="btn btn-g" onclick="fecharImportModal()" style="margin-right:8px">Cancelar</button>
+        <button class="btn btn-p" id="imp-btn-analisar" onclick="analisarArquivo()" disabled>Analisar arquivo</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Mapeamento -->
+    <div id="imp-step-map" style="display:none;padding:20px">
+      <div style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:800;color:var(--t1)">🗺️ Mapeamento de colunas — De → Para</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:2px">Revise e ajuste o mapeamento sugerido automaticamente</div>
+        <div id="imp-total-linhas" style="font-size:11px;color:var(--bl);font-weight:700;margin-top:4px"></div>
+      </div>
+
+      <div id="imp-map-warn" style="display:none;background:var(--yws);border:1px solid var(--yw);border-radius:var(--r);padding:8px 12px;margin-bottom:10px;color:var(--yw);font-size:12px;font-weight:700">⚠️ Mapeie pelo menos o campo Nome ou Telefone</div>
+
+      <div style="overflow-x:auto;margin-bottom:14px">
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr style="background:var(--sur2)">
+              <th style="text-align:left;padding:8px 10px;font-size:12px;font-weight:800;color:var(--t1)">Coluna no arquivo</th>
+              <th style="text-align:left;padding:8px 10px;font-size:12px;font-weight:800;color:var(--t1)">Exemplo do dado</th>
+              <th style="text-align:left;padding:8px 10px;font-size:12px;font-weight:800;color:var(--t1)">Mapear para</th>
+            </tr>
+          </thead>
+          <tbody id="imp-map-body"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="font-size:12px;font-weight:700;color:var(--t3);margin-bottom:6px">Preview das primeiras linhas:</div>
+        <div style="overflow-x:auto;border:1px solid var(--bdr);border-radius:var(--r)">
+          <table style="width:100%;border-collapse:collapse">
+            <thead id="imp-preview-head"></thead>
+            <tbody id="imp-preview-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="imp-progress" style="display:none;margin-bottom:12px">
+        <div style="background:var(--sur2);border-radius:99px;height:8px;overflow:hidden">
+          <div id="imp-progress-bar" style="height:100%;background:var(--bl);border-radius:99px;width:0%;transition:width .5s ease"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <button class="btn btn-g btn-sm" onclick="voltarUpload()">← Voltar</button>
+        <button class="btn btn-s" id="imp-btn-confirmar" onclick="confirmarImportacao()" disabled>Importar 0 contatos</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Resultado -->
+    <div id="imp-step-result" style="display:none;padding:30px 20px;text-align:center">
+      <div style="font-size:40px;margin-bottom:12px">🎉</div>
+      <div style="font-size:15px;font-weight:800;color:var(--t1);margin-bottom:12px">Importação concluída!</div>
+      <div id="imp-result-text" style="font-size:14px;margin-bottom:8px"></div>
+      <div id="imp-result-fonte" style="font-size:12px;color:var(--t3);margin-bottom:20px"></div>
+      <input type="hidden" id="imp-result-fonte-val"/>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn btn-p" onclick="verImportados()">Ver contatos importados</button>
+        <button class="btn btn-g" onclick="fecharImportModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .imp-file-selected { border-color: var(--gr) !important; background: var(--grs) !important; }
+  #imp-map-body tr { border-bottom: 1px solid var(--bdr); }
+  #imp-map-body td { padding: 8px 10px; }
+  #imp-preview-body td { padding: 4px 8px; border-bottom: 1px solid var(--bdr); }
+  @media (max-width: 640px) {
+    #imp-modal > div { max-width: 100%; max-height: 100vh; border-radius: 0; height: 100vh; }
+  }
+</style>
+<!-- PWA: Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => console.log('SW registrado:', reg.scope))
+      .catch(err => console.log('SW erro:', err));
+  });
+}
+</script>
+</body>
+</html>

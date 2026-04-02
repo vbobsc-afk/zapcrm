@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#0f1432"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ZapCRM"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152.png"/>
+<link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144.png"/>
+<link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128.png"/>
+<title>ZapCRM — Transmissões</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f6fb;--sur:#fff;--sur2:#f0f2f8;--bdr:#e2e6f0;
+  --nv:#1e2d52;--bl:#1a6cf6;--blh:#1457d4;--bls:#e8f0fe;
+  --gr:#059669;--grs:#d1fae5;--rd:#dc2626;--rds:#fee2e2;
+  --yw:#d97706;--yws:#fef3c7;--or:#ea580c;--ors:#ffedd5;
+  --pu:#7c3aed;--cy:#0891b2;
+  --t1:#1e2d52;--t2:#4a5568;--t3:#94a3b8;
+  --r:8px;--rl:12px;--fn:'Nunito',sans-serif;
+  --sh:0 1px 4px rgba(0,0,0,.08);--shm:0 6px 24px rgba(0,0,0,.13);
+}
+body{font-family:var(--fn);font-size:14px;color:var(--t1);background:var(--bg);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#c8cde0;border-radius:99px}
+input,select,textarea,button{font-family:var(--fn)}
+.topbar{background:var(--nv);height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+.mk{background:var(--bl);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
+.tback{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s}
+.tback:hover{background:rgba(255,255,255,.22)}
+.page{max-width:1080px;margin:0 auto;padding:24px 20px}
+.phdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh)}
+.stat-ic{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:8px}
+.stat-n{font-size:28px;font-weight:900;line-height:1}
+.stat-l{font-size:11px;color:var(--t3);font-weight:700;margin-top:3px}
+.alert{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:10px 16px;margin-bottom:18px;font-size:12px;color:#92400e;display:flex;gap:8px;align-items:center}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:18px;box-shadow:var(--sh);transition:.2s}
+.card:hover{box-shadow:var(--shm);transform:translateY(-1px)}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.cs{background:var(--sur2);border-radius:8px;padding:8px;text-align:center}
+.cs-n{font-size:19px;font-weight:900}.cs-l{font-size:10px;color:var(--t3);font-weight:600;margin-top:1px}
+.pbar{height:5px;background:var(--sur2);border-radius:99px;overflow:hidden;margin-bottom:7px}
+.pfill{height:100%;background:var(--bl);border-radius:99px;transition:width .5s}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.pg{background:var(--grs);color:var(--gr)}.pr{background:var(--rds);color:var(--rd)}
+.py{background:var(--yws);color:var(--yw)}.po{background:var(--ors);color:var(--or)}
+.pc{background:var(--bls);color:var(--bl)}.pgr{background:var(--sur2);color:var(--t3)}
+.btn{padding:8px 16px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--bl);color:#fff}.btn-p:hover{background:var(--blh)}
+.btn-g{background:var(--sur);border:1px solid var(--bdr);color:var(--t2)}.btn-g:hover{background:var(--sur2)}
+.btn-s{background:var(--gr);color:#fff}.btn-w{background:var(--yw);color:#fff}
+.btn-cy{background:var(--cy);color:#fff}.btn-lg{padding:10px 22px;font-size:14px}
+.btn-sm{padding:5px 12px;font-size:12px}
+.ov{position:fixed;inset:0;background:rgba(15,20,50,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.ov.on{display:flex}
+.mo{background:var(--sur);border-radius:16px;width:100%;max-width:900px;max-height:93vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhd{background:linear-gradient(135deg,var(--bl),var(--pu));color:#fff;padding:18px 22px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between}
+.mx{background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.mx:hover{background:rgba(255,255,255,.35)}
+.mbody{padding:20px;display:flex;flex-direction:column;gap:16px}
+.mfoot{padding:14px 20px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;background:var(--sur2);border-radius:0 0 16px 16px}
+.sec{background:var(--sur2);border-radius:10px;padding:16px}
+.stitle{font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.step{background:var(--bl);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:12px;font-weight:700;color:var(--t2)}
+.fc{width:100%;padding:8px 11px;border:1px solid var(--bdr);border-radius:var(--r);font-size:13px;color:var(--t1);background:var(--sur);outline:none;transition:.15s}
+.fc:focus{border-color:var(--bl);box-shadow:0 0 0 3px rgba(26,108,246,.1)}
+textarea.fc{resize:vertical;min-height:90px;line-height:1.5}
+.fh{font-size:11px;color:var(--t3);margin-top:2px}
+.tbwrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tbtn{padding:6px 14px;border-radius:var(--r);border:2px solid var(--bdr);background:var(--sur);cursor:pointer;font-size:12px;font-weight:700;color:var(--t2);transition:.15s}
+.tbtn:hover{border-color:var(--bl);color:var(--bl)}.tbtn.on{border-color:var(--bl);background:var(--bls);color:var(--bl)}
+/* Upload */
+.upzone{border:2px dashed var(--bdr);border-radius:10px;padding:22px;text-align:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.upzone:hover,.upzone.drag{border-color:var(--bl);background:var(--bls)}
+.upzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.upprev{display:none;align-items:center;gap:12px;background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:10px 14px;margin-top:10px}
+.upic{width:48px;height:48px;border-radius:6px;background:var(--bls);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.upbar{height:5px;background:var(--sur2);border-radius:99px;overflow:hidden;margin:4px 0}
+.upfill{height:100%;background:linear-gradient(90deg,var(--bl),var(--pu));border-radius:99px;transition:width .3s}
+/* WA preview */
+.wabg{background:#e5ddd5;border-radius:10px;padding:12px;min-height:100px}
+.wab{background:#fff;border-radius:8px 8px 8px 0;padding:9px 12px;max-width:88%;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.wan{color:#128c7e;font-size:11px;font-weight:700;margin-bottom:4px}
+.wat{font-size:13px;color:#303030;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.watime{text-align:right;font-size:10px;color:#8696a0;margin-top:3px}
+/* Source */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sbtn{border:2px solid var(--bdr);border-radius:10px;background:var(--sur);cursor:pointer;padding:12px 8px;text-align:center;transition:.2s}
+.sbtn:hover{border-color:var(--bl);background:var(--bls);transform:translateY(-2px)}
+/* Table */
+.ctwrap{max-height:180px;overflow-y:auto;border:1px solid var(--bdr);border-radius:8px}
+table.ct{width:100%;border-collapse:collapse;font-size:12px}
+table.ct th{background:var(--sur2);padding:6px 10px;text-align:left;font-weight:700;color:var(--t3);font-size:11px;text-transform:uppercase;position:sticky;top:0}
+table.ct td{padding:5px 10px;border-bottom:1px solid var(--bdr)}
+/* Map */
+.maprow{display:grid;grid-template-columns:1fr 26px 1fr;gap:6px;align-items:center;padding:7px;background:var(--sur);border-radius:7px;border:1px solid var(--bdr);margin-bottom:5px}
+/* Toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 16px;border-radius:9px;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(0,0,0,.25);animation:tin .25s ease;max-width:320px}
+.tok{background:var(--gr)}.terr{background:var(--rd)}.tinfo{background:var(--bl)}.twarn{background:var(--yw)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tout{from{opacity:1}to{opacity:0;transform:translateY(6px)}}
+/* Prog modal */
+#progm{position:fixed;inset:0;background:rgba(15,20,50,.65);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+#progm.on{display:flex}
+@media(max-width:640px){.stats,.g2,.cstats{grid-template-columns:1fr 1fr}.sgrid{grid-template-columns:1fr 1fr}}
+
+/* Toggle switch */
+#f-firstname-track::before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.2s}
+#f-firstname:checked + #f-firstname-track{background:var(--bl,#2563eb)}
+#f-firstname:checked + #f-firstname-track::before{transform:translateX(16px)}
+/* Canal selector */
+.canbtn{flex:1;padding:10px 6px;border-radius:8px;border:2px solid var(--bdr);background:var(--sur);cursor:pointer;font-size:12px;font-weight:700;color:var(--t2);text-align:center;transition:.15s}
+.canbtn:hover{border-color:var(--bl);color:var(--bl)}
+.canbtn.on{border-color:var(--bl);background:var(--bls);color:var(--bl)}
+/* Email body editor */
+.email-body-wrap{border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.email-toolbar{display:flex;gap:4px;padding:6px 8px;background:var(--sur2);border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.etbtn{padding:3px 8px;border-radius:5px;border:1px solid var(--bdr);background:var(--sur);cursor:pointer;font-size:12px;font-weight:700;color:var(--t2)}
+.etbtn:hover{background:var(--bls);color:var(--bl)}
+</style>
+</head>
+<body>
+<div class="topbar" id="topbar">
+  <div class="mk">Z</div>
+  <span style="font-weight:900;font-size:17px;color:#fff">ZapCRM</span>
+  <span style="color:rgba(255,255,255,.3);font-size:18px">/</span>
+  <span style="color:rgba(255,255,255,.7);font-size:13px;font-weight:700">📡 Transmissões</span>
+  <button class="tback" onclick="abrirSmtp()" style="background:rgba(255,255,255,.1);margin-right:6px">⚙️ SMTP</button>
+  <button class="tback" onclick="goBack()">← Voltar</button>
+</div>
+<script>if(window.self!==window.top){document.getElementById('topbar').style.display='none';}</script>
+<div id="toasts"></div>
+<div class="page">
+  <div class="phdr">
+    <div><div style="font-size:22px;font-weight:900">📡 Transmissões</div><div style="font-size:12px;color:var(--t3);margin-top:2px">Campanhas de mensagens em massa</div></div>
+    <button class="btn btn-p btn-lg" onclick="abrirNova()">＋ Nova Campanha</button>
+  </div>
+  <div class="alert">⚠️ <span><strong>Anti-Banimento:</strong> Máx 500 msgs/dia • Intervalo mín 5s • Só envie para quem autorizou</span></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-ic" style="background:var(--bls)">📡</div><div class="stat-n" id="s-tot">–</div><div class="stat-l">Campanhas</div></div>
+    <div class="stat"><div class="stat-ic" style="background:var(--grs)">✅</div><div class="stat-n" id="s-sent">–</div><div class="stat-l">Enviadas</div></div>
+    <div class="stat"><div class="stat-ic" style="background:var(--yws)">🔄</div><div class="stat-n" id="s-ndg">–</div><div class="stat-l">Em andamento</div></div>
+    <div class="stat"><div class="stat-ic" style="background:var(--ors)">📅</div><div class="stat-n" id="s-sched">–</div><div class="stat-l">Agendadas</div></div>
+  </div>
+  <!-- Filtro de status -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <span style="font-size:12px;font-weight:700;color:var(--t3)">Filtrar:</span>
+    <button class="tbtn on" id="filt-all"       onclick="setFiltro('all',this)">🔎 Todas</button>
+    <button class="tbtn"    id="filt-draft"     onclick="setFiltro('draft',this)">📝 Rascunhos</button>
+    <button class="tbtn"    id="filt-sending"   onclick="setFiltro('sending',this)">🔄 Enviando</button>
+    <button class="tbtn"    id="filt-scheduled" onclick="setFiltro('scheduled',this)">📅 Agendadas</button>
+    <button class="tbtn"    id="filt-sent"      onclick="setFiltro('sent',this)">✅ Enviadas</button>
+    <button class="tbtn"    id="filt-paused"    onclick="setFiltro('paused',this)">⏸️ Pausadas</button>
+  </div>
+  <div id="cards" class="cards"><div style="text-align:center;padding:50px;color:var(--t3)"><div style="font-size:40px;opacity:.2;margin-bottom:10px">📡</div>Carregando...</div></div>
+</div>
+
+<!-- MODAL NOVA CAMPANHA -->
+<div class="ov" id="m-nova">
+<div class="mo">
+  <div class="mhd"><h2 id="m-nova-title" style="font-size:16px;font-weight:800">📡 Nova Campanha</h2><button class="mx" onclick="fechar('m-nova')">✕</button></div>
+  <div class="mbody">
+    <!-- 1 -->
+    <div class="sec">
+      <div class="stitle"><span class="step">1</span> Informações</div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="fl">Canal de envio *</label>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button type="button" class="canbtn on" id="can-wh" onclick="setCanal('whatsapp',this)">📱 WhatsApp</button>
+          <button type="button" class="canbtn"    id="can-em" onclick="setCanal('email',this)">✉️ E-mail</button>
+          <button type="button" class="canbtn"    id="can-bo" onclick="setCanal('both',this)">📱✉️ Ambos</button>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Nome *</label><input class="fc" id="f-nome" placeholder="Ex: Promoção Julho 2026"/></div>
+        <div class="fg" id="f-term-wrap"><label class="fl">Terminal *</label><select class="fc" id="f-term"><option value="">Carregando...</option></select></div>
+        <div class="fg"><label class="fl">Intervalo</label><select class="fc" id="f-iv"><option value="3">3s — rápido</option><option value="5" selected>5s — recomendado</option><option value="10">10s — seguro</option><option value="20">20s — muito seguro</option></select></div>
+        <div class="fg"><label class="fl">Agendamento</label><input class="fc" type="datetime-local" id="f-sched"/></div>
+        <div class="fg" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bls);border-radius:8px;border:1px solid var(--bdr)">
+          <label class="toggle" style="position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0">
+            <input type="checkbox" id="f-firstname" style="opacity:0;width:0;height:0">
+            <span style="position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:20px;transition:.2s" id="f-firstname-track"></span>
+          </label>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--t1)">Usar apenas o primeiro nome</div>
+            <div style="font-size:11px;color:var(--t3)">Ex: "Maria Silva" vira "Maria" no {nome}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 2 -->
+    <div class="sec" id="sec-wa-msg">
+      <div class="stitle"><span class="step">2</span> Mensagem</div>
+      <div class="tbwrap">
+        <button class="tbtn on" id="tb-text"     onclick="setTipo('text',this)">📝 Texto</button>
+        <button class="tbtn"    id="tb-image"    onclick="setTipo('image',this)">🖼️ Imagem</button>
+        <button class="tbtn"    id="tb-audio"    onclick="setTipo('audio',this)">🎵 Áudio</button>
+        <button class="tbtn"    id="tb-video"    onclick="setTipo('video',this)">🎬 Vídeo</button>
+        <button class="tbtn"    id="tb-document" onclick="setTipo('document',this)">📎 Documento</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+        <div>
+          <div id="a-text">
+            <div class="fg">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label class="fl" style="margin-bottom:0">Mensagem *</label>
+                <button type="button" onclick="gerarTextoIA('text')" style="font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid #7c3aed;background:#f5f3ff;color:#7c3aed;cursor:pointer;font-weight:700">✨ Gerar com IA</button>
+              </div>
+              <div style="position:relative">
+                <textarea class="fc" id="f-text" placeholder="Olá {nome}! Temos novidades para você..." oninput="updPrev()" style="padding-right:36px"></textarea>
+                <div id="ai-text-spin" style="display:none;position:absolute;right:10px;top:10px;font-size:16px">⏳</div>
+              </div>
+              <div class="fh">💡 <strong>{nome}</strong> será substituído pelo nome do contato no envio</div>
+            </div>
+          </div>
+          <div id="a-media" style="display:none">
+            <div class="fg">
+              <label class="fl" id="f-media-lbl">Arquivo de mídia *</label>
+              <div class="upzone" id="upzone">
+                <input type="file" id="f-file" onchange="handleFile(this)"/>
+                <div style="font-size:28px;margin-bottom:6px" id="up-ico">📁</div>
+                <div style="font-weight:700;color:var(--t1)">Clique ou arraste o arquivo</div>
+                <div style="font-size:11px;color:var(--t3);margin-top:3px" id="up-hint">Selecione um arquivo do seu dispositivo</div>
+              </div>
+              <div class="upprev" id="upprev">
+                <div class="upic" id="up-pic">📄</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="up-name"></div>
+                  <div style="font-size:11px;color:var(--t3)" id="up-size"></div>
+                  <div class="upbar" id="upbar" style="display:none"><div class="upfill" id="upfill" style="width:0%"></div></div>
+                  <div style="font-size:11px" id="up-status"></div>
+                </div>
+                <button onclick="rmArq()" style="background:none;border:none;color:var(--rd);cursor:pointer;font-size:18px;flex-shrink:0">✕</button>
+              </div>
+            </div>
+            <div class="fg" style="margin-top:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label class="fl" style="margin-bottom:0">Legenda da mídia (opcional)</label>
+                <button type="button" id="btn-ai-cap" onclick="gerarTextoIA('cap')" style="display:none;font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid #7c3aed;background:#f5f3ff;color:#7c3aed;cursor:pointer;font-weight:700">✨ Gerar com IA</button>
+              </div>
+              <div style="position:relative">
+                <input class="fc" id="f-cap" placeholder="Legenda que aparece abaixo da imagem/arquivo..." oninput="updPrev()" style="padding-right:36px"/>
+                <div id="ai-cap-spin" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:16px">⏳</div>
+              </div>
+              <div class="fh">💡 A legenda aparece como texto junto com a mídia no WhatsApp</div>
+            </div>
+            <div class="fg" id="a-media-text" style="margin-top:8px;display:none">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <label class="fl" style="margin-bottom:0">Texto adicional (opcional)</label>
+                <button type="button" id="btn-ai-txt" onclick="gerarTextoIA('txt')" style="display:none;font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid #7c3aed;background:#f5f3ff;color:#7c3aed;cursor:pointer;font-weight:700">✨ Gerar com IA</button>
+              </div>
+              <div style="position:relative">
+                <textarea class="fc" id="f-text-media" placeholder="Mensagem de texto que acompanha a mídia..." oninput="updPrev()" style="min-height:60px;padding-right:36px"></textarea>
+                <div id="ai-txt-spin" style="display:none;position:absolute;right:10px;top:10px;font-size:16px">⏳</div>
+              </div>
+              <div class="fh">💡 Use <strong>{nome}</strong> para personalizar. Para imagens, prefira usar a Legenda acima.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="fl" style="margin-bottom:6px">Prévia (exemplo com "João")</div>
+          <div class="wabg">
+            <div class="wab">
+              <div class="wan">Casa dos Pisos</div>
+              <div id="prev-img-wrap" style="display:none;margin-bottom:6px"><img id="prev-img" style="max-width:100%;border-radius:6px"/></div>
+              <div id="prev-file-wrap" style="display:none;background:var(--sur2);padding:8px;border-radius:6px;font-size:12px;margin-bottom:6px"></div>
+              <div class="wat" id="prevtxt">Digite a mensagem para ver a prévia...</div>
+              <div class="watime">22:30 ✓✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Email -->
+    <div class="sec" id="sec-email" style="display:none">
+      <div class="stitle"><span class="step" style="background:var(--cy)">✉</span> E-mail</div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="fl">Assunto *</label>
+        <input class="fc" id="f-email-subject" placeholder="Ex: Oferta especial, {nome}!"/>
+        <div class="fh">💡 Use <strong>{nome}</strong> para personalizar</div>
+      </div>
+      <div class="fg">
+        <label class="fl">Corpo do e-mail *</label>
+        <div class="email-body-wrap">
+          <div class="email-toolbar">
+            <button type="button" class="etbtn" onclick="insHtml('&lt;b&gt;','&lt;/b&gt;')"><b>B</b></button>
+            <button type="button" class="etbtn" onclick="insHtml('&lt;i&gt;','&lt;/i&gt;')"><i>I</i></button>
+            <button type="button" class="etbtn" onclick="insHtml('&lt;br&gt;','')">↵</button>
+            <button type="button" class="etbtn" onclick="insHtml('&lt;h2&gt;','&lt;/h2&gt;')">H2</button>
+            <button type="button" class="etbtn" onclick="insHtml('&lt;a href=&quot;URL&quot;&gt;','&lt;/a&gt;')">🔗</button>
+            <button type="button" class="etbtn" onclick="insHtml('{nome}','')">{nome}</button>
+            <span style="margin-left:auto;font-size:11px;color:var(--t3)">Suporta HTML</span>
+          </div>
+          <textarea class="fc" id="f-email-body" placeholder="&lt;p&gt;Olá {nome},&lt;/p&gt;&#10;&lt;p&gt;Temos novidades para você!&lt;/p&gt;" style="border:none;border-radius:0;min-height:120px"></textarea>
+        </div>
+        <div class="fh">💡 HTML suportado. Use <strong>{nome}</strong> para personalizar.</div>
+      </div>
+    </div>
+    <!-- 3 -->
+    <div class="sec">
+      <div class="stitle">
+        <span class="step">3</span> Contatos
+        <span id="ct-cnt" style="margin-left:auto;background:var(--bl);color:#fff;padding:1px 10px;border-radius:99px;font-size:11px;font-weight:700">0 contatos</span>
+        <button type="button" onclick="deduplicarContatos()" title="Remover duplicados" style="margin-left:6px;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bdr);background:var(--sur);color:var(--t2);cursor:pointer">🔄 Dedup</button>
+      </div>
+      <div class="sgrid">
+        <div class="sbtn" onclick="mostrImport()"><div style="font-size:24px;margin-bottom:5px">📁</div><div style="font-size:11px;font-weight:800">Arquivo</div><div style="font-size:10px;color:var(--t3)">CSV, TXT, XLSX</div></div>
+        <div class="sbtn" onclick="importConvs()"><div style="font-size:24px;margin-bottom:5px">💬</div><div style="font-size:11px;font-weight:800">Das conversas</div><div style="font-size:10px;color:var(--t3)">Clientes atendidos</div></div>
+        <div class="sbtn" onclick="toast('Disponível no plano Business Z-API','info')"><div style="font-size:24px;margin-bottom:5px">📱</div><div style="font-size:11px;font-weight:800">Do WhatsApp</div><div style="font-size:10px;color:var(--t3)">Via Z-API</div></div>
+      </div>
+      <div id="imp-area" style="display:none;margin-bottom:10px">
+        <input type="file" id="ct-file" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="lerArq(this)"/>
+        <div class="upzone" style="padding:14px" onclick="document.getElementById('ct-file').click()">
+          <div style="font-size:22px;margin-bottom:4px">📂</div>
+          <div style="font-weight:700">Clique para selecionar</div>
+          <div style="font-size:11px;color:var(--t3)">CSV, TXT, XLSX</div>
+        </div>
+        <div id="map-area" style="display:none;margin-top:10px">
+          <div style="font-weight:800;font-size:12px;margin-bottom:8px">🗺️ Mapeamento de colunas</div>
+          <div id="map-rows"></div>
+          <button class="btn btn-p btn-sm" style="margin-top:8px" onclick="aplicarMap()">✅ Importar contatos</button>
+        </div>
+        <div id="ct-prog" style="display:none;margin-top:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px"><span id="cprog-lbl">Processando...</span><span id="cprog-pct">0%</span></div>
+          <div class="upbar" style="display:block"><div class="upfill" id="cprog-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div id="ct-area" style="display:none">
+        <div class="ctwrap"><table class="ct"><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th style="width:30px"></th></tr></thead><tbody id="ct-tbody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-nova')">Cancelar</button>
+    <button class="btn btn-cy" onclick="salvar(false)">💾 Rascunho</button>
+    <button class="btn btn-s" onclick="salvar(true)">🚀 Salvar e enviar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL PROGRESSO -->
+<div id="progm">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:560px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="background:linear-gradient(135deg,var(--bl),var(--pu));color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:16px;font-weight:800">🚀 Enviando Campanha</div><div id="prog-sub" style="font-size:11px;opacity:.75;margin-top:2px">Iniciando...</div></div>
+      <button id="prog-close" onclick="fecharProg()" disabled style="background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px">✕</button>
+    </div>
+    <div style="padding:20px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+        <div style="background:var(--sur2);border-radius:8px;padding:10px;text-align:center"><div id="p-sent" style="font-size:22px;font-weight:900;color:var(--gr)">0</div><div style="font-size:10px;color:var(--t3)">Enviados</div></div>
+        <div style="background:var(--sur2);border-radius:8px;padding:10px;text-align:center"><div id="p-err" style="font-size:22px;font-weight:900;color:var(--rd)">0</div><div style="font-size:10px;color:var(--t3)">Erros</div></div>
+        <div style="background:var(--sur2);border-radius:8px;padding:10px;text-align:center"><div id="p-pct" style="font-size:22px;font-weight:900;color:var(--bl)">0%</div><div style="font-size:10px;color:var(--t3)">Progresso</div></div>
+      </div>
+      <div style="height:8px;background:var(--sur2);border-radius:99px;overflow:hidden;margin-bottom:6px"><div id="p-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--bl),var(--pu));border-radius:99px;transition:width .35s"></div></div>
+      <div id="p-lbl" style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:12px">0 de 0</div>
+      <div id="p-log" style="background:#0f172a;border-radius:8px;padding:10px;height:160px;overflow-y:auto;font-family:monospace;font-size:11px;color:#94a3b8"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SMTP -->
+<div class="ov" id="m-smtp">
+<div class="mo" style="max-width:520px">
+  <div class="mhd"><h2 style="font-size:16px;font-weight:800">⚙️ Configuração SMTP</h2><button class="mx" onclick="fechar('m-smtp')">✕</button></div>
+  <div class="mbody">
+    <div class="sec">
+      <div class="stitle">Servidor de saída</div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Host SMTP *</label><input class="fc" id="sm-host" placeholder="smtp.gmail.com"/></div>
+        <div class="fg"><label class="fl">Porta</label><input class="fc" type="number" id="sm-port" value="587"/></div>
+        <div class="fg"><label class="fl">Criptografia</label>
+          <select class="fc" id="sm-enc">
+            <option value="tls">TLS (STARTTLS) — porta 587</option>
+            <option value="ssl">SSL — porta 465</option>
+            <option value="none">Nenhuma — porta 25</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Usuário (login)</label><input class="fc" id="sm-user" placeholder="seu@email.com"/></div>
+        <div class="fg" style="grid-column:1/-1"><label class="fl">Senha</label><input class="fc" type="password" id="sm-pass" placeholder="Deixe em branco para manter a atual"/></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="stitle">Remetente</div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Nome do remetente</label><input class="fc" id="sm-fname" placeholder="ZapCRM Notificações"/></div>
+        <div class="fg"><label class="fl">E-mail do remetente *</label><input class="fc" id="sm-femail" placeholder="noreply@suaempresa.com"/></div>
+      </div>
+    </div>
+    <div class="sec" style="background:var(--yws)">
+      <div class="stitle">Testar configuração</div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div class="fg" style="flex:1"><label class="fl">Enviar e-mail de teste para</label><input class="fc" id="sm-test-to" type="email" placeholder="teste@seuemail.com"/></div>
+        <button class="btn btn-cy btn-sm" onclick="testarSmtp()" style="flex-shrink:0;margin-bottom:1px">📤 Testar</button>
+      </div>
+      <div id="sm-test-result" style="display:none;margin-top:8px;font-size:12px;font-weight:700;padding:8px;border-radius:6px"></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn btn-g" onclick="fechar('m-smtp')">Cancelar</button>
+    <button class="btn btn-p" onclick="salvarSmtp()">💾 Salvar SMTP</button>
+  </div>
+</div>
+</div>
+
+<script>
+var API='/zap_backend.php/api', TOK='', USR=null;
+try{TOK=localStorage.getItem('zc_t')||'';USR=JSON.parse(localStorage.getItem('zc_u')||'null');}catch(e){}
+if(!TOK){try{var m=document.cookie.match('(^|;)\\s*zc_t\\s*=([^;]+)');if(m)TOK=m[2].trim();}catch(e){}}
+if(!TOK){try{if(window.parent&&window.parent!==window)TOK=window.parent.localStorage.getItem('zc_t')||'';}catch(e){}}
+
+function goBack(){try{if(window.parent&&window.parent!==window){window.parent.go('dashboard',null);}else{window.location.href='admin.html';}}catch(e){window.location.href='admin.html';}}
+
+async function req(m,p,b){
+  var sep=p.includes('?')?'&':'?';
+  var url=API+p+sep+'_token='+encodeURIComponent(TOK);
+  var o={method:m,headers:{'Authorization':'Bearer '+TOK}};
+  if(b){o.headers['Content-Type']='application/json';o.body=JSON.stringify(b);}
+  try{var r=await fetch(url,o);if(r.status===401){window.location.href='admin.html';return null;}return await r.json();}
+  catch(e){toast('Erro de conexão','err');return null;}
+}
+
+function uploadFile(file,onProg){
+  return new Promise(function(resolve){
+    var fd=new FormData(); fd.append('file',file);
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST',API+'/media/upload?_token='+encodeURIComponent(TOK));
+    xhr.setRequestHeader('Authorization','Bearer '+TOK);
+    xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(Math.round(e.loaded/e.total*100));};
+    xhr.onload=function(){try{resolve(JSON.parse(xhr.responseText));}catch(e){resolve({success:false,error:'parse'});}};
+    xhr.onerror=function(){resolve({success:false,error:'network'});};
+    xhr.send(fd);
+  });
+}
+
+function toast(msg,type){
+  type=type||'ok';
+  var cls={ok:'tok',err:'terr',info:'tinfo',warn:'twarn'}[type]||'tok';
+  var ico={ok:'✅',err:'❌',info:'ℹ️',warn:'⚠️'}[type]||'✅';
+  var t=document.createElement('div');t.className='toast '+cls;
+  t.innerHTML='<span>'+ico+'</span><span>'+String(msg)+'</span>';
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(function(){t.style.animation='tout .25s ease forwards';setTimeout(function(){t.remove();},250);},3500);
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fDtHr(d){return d?new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):''}
+function fSz(b){return b<1024?b+'B':b<1048576?Math.round(b/1024)+'KB':Math.round(b/1048576)+'MB';}
+function st(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+
+var TIPO='text', CONTACTS=[], FILE_DATA=null, MEDIA_B64=null, MEDIA_B64_RAW=null, MEDIA_META=null;
+var EDITING_ID=null; // null = nova campanha, número = editando existente
+var FILTRO='all', ALL_ITEMS=[];
+var CANAL='whatsapp'; // whatsapp | email | both
+
+function setFiltro(f,btn){
+  FILTRO=f;
+  document.querySelectorAll('[id^="filt-"]').forEach(function(b){b.classList.remove('on');});
+  if(btn)btn.classList.add('on');
+  renderCards();
+}
+
+function setCanal(c,btn){
+  CANAL=c;
+  ['can-wh','can-em','can-bo'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('on');});
+  if(btn)btn.classList.add('on');
+  // Terminal obrigatório apenas para WA
+  var tw=document.getElementById('f-term-wrap');
+  if(tw)tw.style.display=(c==='email')?'none':'';
+  // Seção email
+  var se=document.getElementById('sec-email');
+  if(se)se.style.display=(c==='email'||c==='both')?'':'none';
+  // Seção mensagem WA — oculta só para email puro
+  var msgSec=document.getElementById('sec-wa-msg');
+  if(msgSec)msgSec.style.display=(c==='email')?'none':'';
+}
+
+function insHtml(open,close){
+  var ta=document.getElementById('f-email-body');if(!ta)return;
+  var s=ta.selectionStart,e=ta.selectionEnd;
+  var val=ta.value;
+  ta.value=val.substring(0,s)+open+val.substring(s,e)+close+val.substring(e);
+  ta.selectionStart=ta.selectionEnd=s+open.length+(e-s)+close.length;
+  ta.focus();
+}
+
+// ── SMTP modal ────────────────────────────────────────────────────────────────
+async function abrirSmtp(){
+  var r=await req('GET','/settings/smtp');
+  if(r&&r.success&&r.data){
+    var d=r.data;
+    function sv(id,v){var e=document.getElementById(id);if(e)e.value=v||'';}
+    sv('sm-host',d.host);sv('sm-port',d.port||587);sv('sm-user',d.user);
+    sv('sm-fname',d.from_name);sv('sm-femail',d.from_email);
+    var enc=document.getElementById('sm-enc');if(enc)enc.value=d.enc||'tls';
+  }
+  document.getElementById('sm-test-result').style.display='none';
+  abrir('m-smtp');
+}
+async function salvarSmtp(noClose){
+  function gv(id){var e=document.getElementById(id);return e?e.value:'';}
+  var body={host:gv('sm-host'),port:parseInt(gv('sm-port'))||587,enc:gv('sm-enc'),user:gv('sm-user'),pass:gv('sm-pass'),from_name:gv('sm-fname'),from_email:gv('sm-femail')};
+  if(!body.host||!body.from_email){toast('Host e e-mail do remetente são obrigatórios','err');return false;}
+  var r=await req('POST','/settings/smtp',body);
+  if(r&&r.success){toast('SMTP salvo!','ok');if(!noClose)fechar('m-smtp');return true;}
+  else{toast((r&&r.error)||'Erro ao salvar','err');return false;}
+}
+async function testarSmtp(){
+  var to=document.getElementById('sm-test-to');if(!to||!to.value){toast('Informe o e-mail de destino','err');return;}
+  var res=document.getElementById('sm-test-result');
+  res.style.display='';res.style.background='var(--yws)';res.style.color='var(--yw)';res.textContent='⏳ Salvando e testando...';
+  // Salva sem fechar modal
+  var saved=await salvarSmtp(true);
+  if(!saved)return;
+  res.textContent='⏳ Enviando e-mail de teste...';
+  var r=await req('POST','/settings/smtp/test',{to:to.value});
+  if(r&&r.success){res.style.background='var(--grs)';res.style.color='var(--gr)';res.textContent='✅ '+r.message;}
+  else{res.style.background='var(--rds)';res.style.color='var(--rd)';res.textContent='❌ '+(r&&r.error?r.error:'Erro');}
+}
+
+function renderCards(){
+  var items=FILTRO==='all'?ALL_ITEMS:ALL_ITEMS.filter(function(b){return b.status===FILTRO;});
+  var el=document.getElementById('cards');
+  if(!items.length){
+    var msg=FILTRO==='all'?'Nenhuma campanha criada':'Nenhuma campanha com status "'+FILTRO+'"';
+    el.innerHTML='<div style="text-align:center;padding:60px;color:var(--t3)"><div style="font-size:48px;opacity:.2;margin-bottom:12px">📡</div><div style="font-weight:700;font-size:15px">'+msg+'</div></div>';
+    return;
+  }
+  var stL={draft:'📝 Rascunho',scheduled:'📅 Agendado',sending:'🔄 Enviando',sent:'✅ Enviado',paused:'⏸️ Pausado',cancelled:'❌ Cancelado'};
+  var stC={draft:'pgr',scheduled:'pc',sending:'py',sent:'pg',paused:'po',cancelled:'pr'};
+  var tI={text:'📝',image:'🖼️',audio:'🎵',video:'🎬',document:'📎'};
+  el.innerHTML=items.map(function(b){
+    var total=parseInt(b.total_contacts)||0,sentN=parseInt(b.sent_count)||0;
+    var pct=total>0?Math.round(sentN/total*100):0;
+    var h='<div class="card">';
+    h+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">';
+    h+='<div style="width:42px;height:42px;border-radius:10px;background:var(--bls);display:flex;align-items:center;justify-content:center;font-size:21px">'+(tI[b.message_type]||'📝')+'</div>';
+    var chanLbl={'email':'✉️ E-mail','both':'📱✉️ Ambos','whatsapp':'📱 WhatsApp'}[b.channel||'whatsapp']||'📱 WhatsApp';
+    h+='<div style="flex:1"><div style="font-size:15px;font-weight:800">'+esc(b.name)+'</div><div style="font-size:11px;color:var(--t3)">'+esc(b.terminal_name||'–')+' • '+chanLbl+(b.scheduled_at?' • 📅 '+fDtHr(b.scheduled_at):'')+'</div></div>';
+    h+='<span class="pill '+(stC[b.status]||'pgr')+'">'+(stL[b.status]||b.status)+'</span></div>';
+    h+='<div class="cstats">';
+    h+='<div class="cs"><div class="cs-n">'+total+'</div><div class="cs-l">Contatos</div></div>';
+    h+='<div class="cs"><div class="cs-n" style="color:var(--gr)">'+sentN+'</div><div class="cs-l">Enviados</div></div>';
+    h+='<div class="cs"><div class="cs-n" style="color:var(--rd)">'+(total-sentN)+'</div><div class="cs-l">Pendentes</div></div>';
+    h+='<div class="cs"><div class="cs-n" style="color:var(--bl)">'+pct+'%</div><div class="cs-l">Progresso</div></div></div>';
+    if(total>0){h+='<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div><div style="font-size:10px;color:var(--t3);margin-bottom:10px">'+sentN+' de '+total+' mensagens enviadas</div>';}
+    h+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
+    if(b.status==='draft'||b.status==='paused')h+='<button class="btn btn-s btn-sm" onclick="enviar('+b.id+')">▶ Enviar agora</button>';
+    if(b.status==='draft')h+='<button class="btn btn-cy btn-sm" onclick="agendar('+b.id+')">📅 Agendar</button>';
+    if(b.status==='sending')h+='<button class="btn btn-w btn-sm" onclick="pausar('+b.id+')">⏸ Pausar</button>';
+    h+='<button class="btn btn-g btn-sm" onclick="verCts('+b.id+',\''+esc(b.name)+'\')">👥 Contatos ('+total+')</button>';
+    h+='<button class="btn btn-g btn-sm" onclick="duplicar('+b.id+')" title="Duplicar">⎘ Duplicar</button>';
+    h+='<button class="btn btn-sm" style="background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe" onclick="editarCampanha('+b.id+')" title="Editar">✏️ Editar</button>';
+    h+='<button class="btn btn-sm" style="background:var(--rds);color:var(--rd);margin-left:auto" onclick="excluir('+b.id+',\''+esc(b.name)+'\')" title="Excluir">🗑 Excluir</button>';
+    h+='</div></div>';
+    return h;
+  }).join('');
+}
+
+async function carregar(){
+  var r=await req('GET','/broadcasts?page=1');
+  if(!r||!r.success){if(!TOK)document.getElementById('cards').innerHTML='<div style="text-align:center;padding:40px;color:var(--t3)">🔐 <a href="admin.html">Faça login</a></div>';return;}
+  var items=r.data||[];
+  ALL_ITEMS=items;
+  var tot=items.length,sent=0,ndg=0,sched=0;
+  items.forEach(function(b){if(b.status==='sent')sent++;else if(b.status==='sending')ndg++;else if(b.status==='scheduled')sched++;});
+  st('s-tot',tot);st('s-sent',sent);st('s-ndg',ndg);st('s-sched',sched);
+  renderCards();
+}
+
+function enviar(id){if(!confirm('Enviar agora para todos os contatos pendentes?'))return;abrirProg(id);}
+async function pausar(id){await req('POST','/broadcasts/'+id+'/pause');toast('Pausado','info');carregar();}
+async function agendar(id){var dt=prompt('Data/hora (Ex: 2026-06-25T10:00):');if(!dt)return;var r=await req('POST','/broadcasts/'+id+'/schedule',{scheduled_at:dt});if(r&&r.success){toast('Agendado!','ok');carregar();}else toast('Erro','err');}
+async function excluir(id, nome){
+  if(!confirm('Excluir a campanha "'+nome+'"?\n\nEsta ação não pode ser desfeita.')) return;
+  var r = await req('DELETE', '/broadcasts/'+id);
+  if(r && r.success){ toast('Campanha excluída!', 'ok'); carregar(); }
+  else {
+    // Fallback: cancela
+    await req('POST', '/broadcasts/'+id+'/cancel');
+    toast('Campanha removida!', 'ok'); carregar();
+  }
+}
+
+async function duplicar(id){var r=await req('GET','/broadcasts/'+id);if(!r||!r.success)return;var b=r.data;var r2=await req('POST','/broadcasts',{name:'Cópia de '+b.name,terminal_id:b.terminal_id,message_type:b.message_type,message_content:b.message_content,media_url:b.media_url,media_caption:b.media_caption,filename:b.filename,interval_sec:b.interval_sec,channel:b.channel||'whatsapp',email_subject:b.email_subject||'',email_body:b.email_body||''});if(r2&&r2.success){toast('Duplicada!','ok');carregar();}else toast('Erro','err');}
+async function verCts(id,nome){var r=await req('GET','/broadcasts/'+id+'/contacts?page=1');if(!r||!r.success)return;var cts=r.data||[];alert('Contatos de "'+nome+'":\n\n'+cts.slice(0,50).map(function(c){return c.phone+' — '+c.name+' ('+c.status+')'}).join('\n')+(cts.length>50?'\n...e mais '+(cts.length-50):''));}
+
+function abrirProg(bid){
+  document.getElementById('progm').classList.add('on');
+  st('p-sent',0);st('p-err',0);st('p-pct','0%');
+  document.getElementById('p-bar').style.width='0%';
+  st('p-lbl','Aguarde...');st('prog-sub','Conectando...');
+  document.getElementById('prog-close').disabled=true;
+  document.getElementById('p-log').innerHTML='';
+
+  var _bid=bid, _es=null, _done=false, _reconn=0, _maxReconn=99;
+
+  function log(msg,ok){
+    var d=document.createElement('div');
+    d.style.cssText='padding:2px 0;border-bottom:1px solid #1e293b;'+(ok===true?'color:#34d399':ok===false?'color:#f87171':ok==='warn'?'color:#fbbf24':'');
+    d.textContent=new Date().toLocaleTimeString('pt-BR')+' '+msg;
+    var l=document.getElementById('p-log');l.appendChild(d);l.scrollTop=l.scrollHeight;
+  }
+
+  function conectar(){
+    if(_done)return;
+    var url='broadcast_send.php?id='+_bid+'&token='+encodeURIComponent(TOK);
+    _es=new EventSource(url);
+
+    _es.addEventListener('start',function(e){var d=JSON.parse(e.data);log(d.message);});
+
+    _es.addEventListener('progress',function(e){
+      _reconn=0; // reconexão bem-sucedida, zera contador
+      var d=JSON.parse(e.data);
+      st('p-sent',d.sent||0);st('p-err',d.errors||0);st('p-pct',(d.pct||0)+'%');
+      document.getElementById('p-bar').style.width=(d.pct||0)+'%';
+      st('p-lbl',(d.sent||0)+' de '+(d.total||0)+' mensagens');
+      st('prog-sub',d.current?'Enviando: '+d.current:'Processando...');
+      log(d.message,d.ok!==undefined?d.ok:undefined);
+    });
+
+    _es.addEventListener('done',function(e){
+      _done=true;_es.close();
+      var d=JSON.parse(e.data);
+      st('p-sent',d.sent||0);st('p-err',d.errors||0);st('p-pct','100%');
+      document.getElementById('p-bar').style.width='100%';
+      st('p-lbl',(d.sent||0)+' de '+(d.total||0)+' enviados');
+      st('prog-sub',d.errors>0?'⚠️ Concluído com erros':'🎉 Concluído!');
+      document.getElementById('prog-close').disabled=false;
+      log(d.message);carregar();
+    });
+
+    _es.onerror=function(){
+      _es.close();
+      if(_done)return;
+      _reconn++;
+      if(_reconn<=_maxReconn){
+        var delay=Math.min(5000,2000*_reconn);
+        log('⚠️ Conexão interrompida — reconectando em '+(delay/1000)+'s (tentativa '+_reconn+')...','warn');
+        st('prog-sub','Reconectando...');
+        setTimeout(function(){
+          if(!_done)conectar();
+        },delay);
+      }else{
+        log('❌ Não foi possível reconectar. Clique em ▶ Enviar agora para continuar de onde parou.');
+        document.getElementById('prog-close').disabled=false;
+        carregar();
+      }
+    };
+  }
+
+  conectar();
+}
+function fecharProg(){
+  document.getElementById('progm').classList.remove('on');
+}
+
+async function abrirNova(){
+  EDITING_ID=null;
+  var ttl=document.getElementById('m-nova-title');if(ttl)ttl.textContent='📡 Nova Campanha';
+  var ffn=document.getElementById('f-firstname');if(ffn)ffn.checked=false;
+  TIPO='text';CANAL='whatsapp';CONTACTS=[];FILE_DATA=null;MEDIA_B64=null;MEDIA_B64_RAW=null;MEDIA_META=null;
+  ['f-nome','f-text','f-cap','f-text-media','f-email-subject','f-email-body'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+  setCanal('whatsapp',document.getElementById('can-wh'));
+  var fs=document.getElementById('f-sched');if(fs)fs.value='';
+  rmArq();
+  document.getElementById('imp-area').style.display='none';
+  document.getElementById('map-area').style.display='none';
+  document.getElementById('ct-prog').style.display='none';
+  document.getElementById('ct-area').style.display='none';
+  var amtxt=document.getElementById('a-media-text');if(amtxt)amtxt.style.display='none';
+  ctCnt();
+  setTipo('text',document.getElementById('tb-text'));
+  updPrev();
+  var r=await req('GET','/terminals');
+  var sel=document.getElementById('f-term');
+  if(r&&r.data&&sel)sel.innerHTML=r.data.map(function(t){return'<option value="'+t.id+'">'+esc(t.name)+'</option>';}).join('')||'<option value="">Sem terminais</option>';
+  abrir('m-nova');
+}
+
+async function editarCampanha(id){
+  // Busca dados da campanha E contatos em paralelo
+  var r=await req('GET','/broadcasts/'+id);
+  if(!r||!r.success){toast('Erro ao carregar campanha','err');return;}
+  var b=r.data;
+
+  // Busca contatos existentes (até 500)
+  var rCts=await req('GET','/broadcasts/'+id+'/contacts?page=1&per_page=500');
+  var ctsExistentes=(rCts&&rCts.data)?rCts.data:[];
+
+  // Abre modal limpo primeiro (carrega terminais etc)
+  await abrirNova();
+
+  // Configura como modo edição
+  EDITING_ID=id;
+  var ttl=document.getElementById('m-nova-title');if(ttl)ttl.textContent='✏️ Editar Campanha';
+
+  // Preenche campos
+  var fn=document.getElementById('f-nome');if(fn)fn.value=b.name||'';
+  var ft=document.getElementById('f-text');if(ft)ft.value=b.message_content||'';
+  var fc=document.getElementById('f-cap');if(fc)fc.value=b.media_caption||'';
+  var ftm=document.getElementById('f-text-media');if(ftm)ftm.value=(b.message_type==='image'||b.message_type==='video')?b.message_content||'':'';
+  var fsc=document.getElementById('f-sched');if(fsc)fsc.value=b.scheduled_at?b.scheduled_at.replace(' ','T').substring(0,16):'';
+  var fiv=document.getElementById('f-iv');if(fiv)fiv.value=b.interval_sec||5;
+  var ffn=document.getElementById('f-firstname');if(ffn)ffn.checked=!!(b.use_first_name&&parseInt(b.use_first_name));
+  // Canal
+  var canal=b.channel||'whatsapp';
+  var canBtn=document.getElementById(canal==='email'?'can-em':canal==='both'?'can-bo':'can-wh');
+  setCanal(canal,canBtn);
+  // E-mail
+  var fes=document.getElementById('f-email-subject');if(fes)fes.value=b.email_subject||'';
+  var feb=document.getElementById('f-email-body');if(feb)feb.value=b.email_body||'';
+
+  // Seleciona terminal
+  var sel=document.getElementById('f-term');
+  if(sel&&b.terminal_id){
+    for(var i=0;i<sel.options.length;i++){if(sel.options[i].value==b.terminal_id){sel.selectedIndex=i;break;}}
+  }
+
+  // Carrega contatos existentes no array CONTACTS (somente pendentes/todos)
+  if(ctsExistentes.length){
+    CONTACTS=ctsExistentes.map(function(c){return{phone:c.phone,name:c.name||c.phone,email:c.email||null,_existing:true,_status:c.status};});
+    // Mostra aviso de contatos existentes
+    toast(CONTACTS.length+' contatos carregados da campanha','info');
+    ctCnt();renderCt();
+    // Mostra a área de contatos
+    var ca=document.getElementById('ct-area');if(ca)ca.style.display='';
+  }
+
+  // Configura tipo e mídia
+  var tipo=b.message_type||'text';
+  var tbtn=document.getElementById('tb-'+tipo);
+  setTipo(tipo,tbtn);
+  if(tipo!=='text'&&b.media_url){
+    MEDIA_B64_RAW=b.media_url;
+    MEDIA_B64=b.media_url.startsWith('http')?b.media_url:('data:image/jpeg;base64,'+b.media_url);
+    MEDIA_META={name:b.filename||'arquivo',size:0};
+    var pstat=document.getElementById('p-stat');
+    if(pstat)pstat.textContent='📎 '+(b.filename||'Arquivo existente')+' (clique para substituir)';
+    if(tipo==='image'){
+      var piw=document.getElementById('p-img-wrap');var pimg=document.getElementById('prev-img');
+      if(piw)piw.style.display='';
+      if(pimg)pimg.src=b.media_url.startsWith('http')?b.media_url:('data:image/jpeg;base64,'+b.media_url);
+      // Mostra botões IA
+      var bai=document.getElementById('btn-ai-cap');if(bai)bai.style.display='';
+      var bait=document.getElementById('btn-ai-txt');if(bait)bait.style.display='';
+    }
+  }
+  updPrev();
+}
+
+function setTipo(t,btn){
+  TIPO=t;
+  document.querySelectorAll('.tbtn').forEach(function(b){b.classList.remove('on');});
+  if(btn)btn.classList.add('on');
+  document.getElementById('a-text').style.display=(t==='text')?'':'none';
+  document.getElementById('a-media').style.display=(t!=='text')?'':'none';
+  // Campo de texto adicional: só para imagem e vídeo (não para áudio/documento)
+  var amtxt=document.getElementById('a-media-text');
+  if(amtxt)amtxt.style.display=(t==='image'||t==='video')?'':'none';
+  var hints={image:'JPG, PNG, GIF, WEBP (máx 16MB)',audio:'MP3, OGG, M4A, WAV (máx 16MB)',video:'MP4, MOV, AVI (máx 16MB)',document:'PDF, DOCX, XLSX, ZIP (máx 16MB)'};
+  var icons={image:'🖼️',audio:'🎵',video:'🎬',document:'📎'};
+  var accepts={image:'image/*',audio:'audio/*',video:'video/*',document:'.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar'};
+  var lbls={image:'Imagem',audio:'Áudio',video:'Vídeo',document:'Documento'};
+  if(t!=='text'){
+    var h=document.getElementById('up-hint');if(h)h.textContent=hints[t]||'Selecione';
+    var ic=document.getElementById('up-ico');if(ic)ic.textContent=icons[t]||'📁';
+    var fi=document.getElementById('f-file');if(fi)fi.accept=accepts[t]||'*/*';
+    var lb=document.getElementById('f-media-lbl');if(lb)lb.textContent=lbls[t]+' *';
+  }
+  rmArq();updPrev();
+}
+
+async function handleFile(input){
+  var file=input.files[0];if(!file)return;
+  MEDIA_B64=null;MEDIA_META=null;
+  var pv=document.getElementById('upprev');
+  var pname=document.getElementById('up-name');
+  var psize=document.getElementById('up-size');
+  var pic=document.getElementById('up-pic');
+  var pstat=document.getElementById('up-status');
+  var ub=document.getElementById('upbar');
+  var uf=document.getElementById('upfill');
+  var ico=file.type.startsWith('image/')?'🖼️':file.type.startsWith('audio/')?'🎵':file.type.startsWith('video/')?'🎬':'📎';
+  if(pname)pname.textContent=file.name;
+  if(psize)psize.textContent=fSz(file.size);
+  if(pic)pic.textContent=ico;
+  if(pv)pv.style.display='flex';
+  if(pstat){pstat.style.color=getComputedStyle(document.documentElement).getPropertyValue('--t3');pstat.textContent='Enviando...';}
+  if(ub)ub.style.display='';
+  document.getElementById('upzone').style.display='none';
+  var r=await uploadFile(file,function(pct){if(uf)uf.style.width=pct+'%';});
+  if(ub)ub.style.display='none';
+  if(r&&r.success&&r.data){
+    // Se servidor retornou URL permanente, usa ela; senão usa base64
+    var mediaUrl=r.data.url||(r.data.b64_raw||r.data.base64);
+    MEDIA_B64_RAW=mediaUrl;
+    // Para preview no browser: se for URL usa direto, senão usa base64 com prefixo
+    MEDIA_B64=r.data.url?r.data.url:(r.data.base64||('data:'+(r.data.mime||'image/jpeg')+';base64,'+r.data.b64_raw));
+    MEDIA_META={name:file.name,mime:r.data.mime,type:r.data.type};
+    if(pstat){pstat.style.color='#059669';pstat.textContent='✅ Pronto para enviar';}
+    if(TIPO==='image'){var img=document.getElementById('prev-img');if(img)img.src=MEDIA_B64;}
+    // Mostra botões de IA quando há imagem
+    if(TIPO==='image'){
+      var bai=document.getElementById('btn-ai-cap');if(bai)bai.style.display='';
+      var bait=document.getElementById('btn-ai-txt');if(bait)bait.style.display='';
+    }
+    updPrev();
+    toast('Arquivo carregado!','ok');
+  }else{
+    // Reseta zona de upload em caso de erro
+    if(pv)pv.style.display='none';
+    var uz=document.getElementById('upzone');if(uz)uz.style.display='';
+    if(pstat){pstat.style.color='#dc2626';pstat.textContent='❌ '+(r&&r.error?r.error:'Erro no upload');}
+    toast('Erro no upload: '+(r&&r.error?r.error:'Servidor não respondeu'),'err');
+  }
+}
+
+function rmArq(){
+  MEDIA_B64=null;MEDIA_B64_RAW=null;MEDIA_META=null;
+  var fi=document.getElementById('f-file');if(fi)fi.value='';
+  var pv=document.getElementById('upprev');if(pv)pv.style.display='none';
+  var uz=document.getElementById('upzone');if(uz)uz.style.display='';
+  var img=document.getElementById('prev-img');if(img)img.src='';
+  // Esconde botões IA
+  ['btn-ai-cap','btn-ai-txt'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+  updPrev();
+}
+
+function updPrev(){
+  var ptxt=document.getElementById('prevtxt');
+  var piw=document.getElementById('prev-img-wrap');
+  var pimg=document.getElementById('prev-img');
+  var pfw=document.getElementById('prev-file-wrap');
+  if(!ptxt)return;
+  if(TIPO==='text'){
+    var el=document.getElementById('f-text');var txt=el?el.value:'';
+    if(!txt){ptxt.textContent='Digite a mensagem...';if(piw)piw.style.display='none';if(pfw)pfw.style.display='none';return;}
+    var ex=txt.replace(/\{nome\}/gi,'João').replace(/\{\{nome\}\}/gi,'João');
+    ptxt.innerHTML=esc(ex).replace(/\*([^*\n]+)\*/g,'<strong>$1</strong>').replace(/_([^_\n]+)_/g,'<em>$1</em>').replace(/\n/g,'<br>');
+    if(piw)piw.style.display='none';if(pfw)pfw.style.display='none';
+  }else{
+    var cap=document.getElementById('f-cap');var capV=cap?cap.value:'';
+    var txtMedia=document.getElementById('f-text-media');var txtV=txtMedia?txtMedia.value:'';
+    // Prévia: mostra mídia + legenda + texto adicional
+    if(MEDIA_B64&&TIPO==='image'){
+      if(piw)piw.style.display='';if(pimg)pimg.src=MEDIA_B64;if(pfw)pfw.style.display='none';
+    }else if(MEDIA_META){
+      if(piw)piw.style.display='none';
+      var fi2={audio:'🎵',video:'🎬',document:'📎'}[TIPO]||'📎';
+      if(pfw){pfw.innerHTML=fi2+' <span style="font-size:12px">'+esc(MEDIA_META.name)+'</span>';pfw.style.display='flex';pfw.style.alignItems='center';pfw.style.gap='6px';}
+    }else{
+      if(piw)piw.style.display='none';if(pfw)pfw.style.display='none';
+    }
+    // Texto da prévia = legenda + texto adicional
+    var prevTxtCombined='';
+    if(capV)prevTxtCombined+=capV.replace(/\{nome\}/gi,'João');
+    if(txtV){if(prevTxtCombined)prevTxtCombined+='\n';prevTxtCombined+=txtV.replace(/\{nome\}/gi,'João');}
+    ptxt.innerHTML=prevTxtCombined
+      ?esc(prevTxtCombined).replace(/\*([^*\n]+)\*/g,'<strong>$1</strong>').replace(/_([^_\n]+)_/g,'<em>$1</em>').replace(/\n/g,'<br>')
+      :'<span style="color:var(--t3);font-style:italic;font-size:12px">Sem legenda</span>';
+  }
+}
+
+function ctCnt(){
+  var e=document.getElementById('ct-cnt');
+  if(!e)return;
+  var total=CONTACTS.length;
+  e.textContent=total+(total===1?' contato':' contatos');
+}
+
+function deduplicarContatos(){
+  var antes=CONTACTS.length;
+  var vistos={};
+  CONTACTS=CONTACTS.filter(function(c){
+    var tel=c.phone.replace(/\D/g,'');
+    if(vistos[tel])return false;
+    vistos[tel]=true;return true;
+  });
+  var removidos=antes-CONTACTS.length;
+  if(removidos>0){toast('🔄 '+removidos+' número(s) duplicado(s) removido(s)','info');}
+  ctCnt();renderCt();
+}
+function renderCt(){
+  var a=document.getElementById('ct-area'),tb=document.getElementById('ct-tbody');
+  if(!a||!tb)return;
+  if(!CONTACTS.length){a.style.display='none';return;}
+  a.style.display='';
+  var h='';
+  CONTACTS.slice(0,120).forEach(function(c,i){h+='<tr><td>'+esc(c.name)+'</td><td style="font-family:monospace">'+esc(c.phone)+'</td><td style="font-size:11px;color:var(--t3)">'+esc(c.email||'')+'</td><td><button onclick="CONTACTS.splice('+i+',1);ctCnt();renderCt()" style="background:none;border:none;color:var(--rd);cursor:pointer">✕</button></td></tr>';});
+  if(CONTACTS.length>120)h+='<tr><td colspan="3" style="text-align:center;color:var(--t3);font-size:11px;padding:6px">...e mais '+(CONTACTS.length-120)+'</td></tr>';
+  tb.innerHTML=h;
+}
+
+function mostrImport(){document.getElementById('imp-area').style.display='';}
+
+async function importConvs(){
+  var r=await req('GET','/contacts?page=1');if(!r||!r.success){toast('Erro','err');return;}
+  var added=0;
+  (r.data||[]).forEach(function(c){
+    if(c.phone){
+      var tel=c.phone.replace(/\D/g,'');
+      if(!CONTACTS.find(function(x){return x.phone.replace(/\D/g,'')==tel;})){
+        CONTACTS.push({phone:c.phone,name:c.name||c.phone,email:c.email||null});added++;
+      }
+    }
+  });
+  toast('✅ '+added+' contatos adicionados!','ok');ctCnt();renderCt();
+}
+
+async function lerArq(input){
+  var file=input.files[0];if(!file)return;
+  var text=await file.text();var rows=[],headers=[];
+  var lines=text.trim().split(/\r?\n/).filter(function(l){return l.trim();});
+  if(!lines.length){toast('Arquivo vazio','err');return;}
+  var sep=lines[0].includes(';')?';':(lines[0].includes('\t')?'\t':',');
+  var fc=lines[0].split(sep)[0].trim().replace(/^["']/,'').replace(/["']$/,'');
+  var hasHdr=isNaN(fc.replace(/\D/g,''))||fc.length<8;
+  if(hasHdr){
+    headers=lines[0].split(sep).map(function(h){return h.trim().replace(/^["']/,'').replace(/["']$/,'');});
+    for(var i=1;i<lines.length;i++){var cols=lines[i].split(sep).map(function(c){return c.trim().replace(/^["']/,'').replace(/["']$/,'');});var row={};headers.forEach(function(h2,j){row[h2]=cols[j]||'';});rows.push(row);}
+  }else{
+    headers=['telefone'];
+    lines.forEach(function(l){var n=l.trim().replace(/\D/g,'');if(n.length>=10)rows.push({telefone:n});});
+  }
+  if(!rows.length){toast('Nenhum dado','err');return;}
+  FILE_DATA={headers:headers,rows:rows};
+  mostrarMap(headers,rows);
+  toast(rows.length+' linhas lidas','info');
+}
+
+function mostrarMap(headers,rows){
+  var ma=document.getElementById('map-area'),mr=document.getElementById('map-rows');if(!ma||!mr)return;
+  var auto={};
+  headers.forEach(function(h){var hl=h.toLowerCase();if(/tel|fone|phone|cel|whats|numero/.test(hl))auto[h]='telefone';else if(/nom|name|client/.test(hl))auto[h]='nome';else if(/e?mail/.test(hl))auto[h]='email';else auto[h]='-- ignorar --';});
+  var h='';
+  headers.forEach(function(h2,i){
+    var ex=rows.slice(0,2).map(function(r){return r[h2];}).filter(Boolean).join(', ');
+    h+='<div class="maprow"><div><div style="font-weight:700;font-size:12px">'+esc(h2)+'</div><div style="font-size:10px;color:var(--t3)">'+esc(ex||'–')+'</div></div><div style="color:var(--bl);font-size:18px;font-weight:900;text-align:center">→</div>';
+    h+='<select id="mp-'+i+'" style="border:1px solid var(--bdr);border-radius:6px;padding:5px 8px;font-size:12px"><option value="-- ignorar --">-- ignorar --</option>';
+    ['telefone','nome','email'].forEach(function(f){h+='<option value="'+f+'"'+(auto[h2]===f?' selected':'')+'>'+f+'</option>';});
+    h+='</select></div>';
+  });
+  mr.innerHTML=h;ma.style.display='';
+}
+
+function aplicarMap(){
+  if(!FILE_DATA)return;
+  var headers=FILE_DATA.headers,rows=FILE_DATA.rows;
+  var phoneKey=null,nameKey=null,emailKey=null;
+  headers.forEach(function(h,i){var s=document.getElementById('mp-'+i);if(!s)return;if(s.value==='telefone')phoneKey=h;if(s.value==='nome')nameKey=h;if(s.value==='email')emailKey=h;});
+  if(!phoneKey){toast('Selecione a coluna de telefone','err');return;}
+  var total=rows.length,imported=0,skipped=0,idx=0;
+  var cp=document.getElementById('ct-prog'),cf=document.getElementById('cprog-fill'),cl=document.getElementById('cprog-lbl'),cp2=document.getElementById('cprog-pct');
+  if(cp)cp.style.display='';
+  function lote(){
+    rows.slice(idx,idx+100).forEach(function(row){
+      var phone=(row[phoneKey]||'').replace(/\D/g,'');var nome=nameKey?(row[nameKey]||''):'';var emailV=emailKey?(row[emailKey]||''):'';
+      if(phone.length>=10){var telN=phone.replace(/\D/g,'');if(!CONTACTS.find(function(c){return c.phone.replace(/\D/g,'')==telN;})){CONTACTS.push({phone:phone,name:nome||phone,email:emailV||null});imported++;}else skipped++;}else skipped++;
+    });
+    idx+=100;var pct=Math.round(Math.min(idx,total)/total*100);
+    if(cf)cf.style.width=pct+'%';if(cp2)cp2.textContent=pct+'%';
+    if(cl)cl.textContent=imported+' importados, '+skipped+' ignorados de '+Math.min(idx,total)+'/'+total;
+    if(idx<total)setTimeout(lote,10);
+    else{toast('✅ '+imported+' contatos!','ok');ctCnt();renderCt();document.getElementById('map-area').style.display='none';}
+  }
+  lote();
+}
+
+async function gerarTextoIA(alvo){
+  // alvo: 'cap' = legenda, 'txt' = texto adicional, 'text' = mensagem pura texto
+  if(!MEDIA_B64_RAW && alvo!=='text'){toast('Carregue uma imagem primeiro','err');return;}
+  var spinId = alvo==='cap'?'ai-cap-spin':alvo==='txt'?'ai-txt-spin':'ai-text-spin';
+  var fieldId = alvo==='cap'?'f-cap':alvo==='txt'?'f-text-media':'f-text';
+  var spin=document.getElementById(spinId);if(spin)spin.style.display='';
+  var prompt='';
+  if(alvo==='text'){
+    var cur=(document.getElementById(fieldId)||{}).value||'';
+    prompt='Crie uma mensagem de WhatsApp curta, direta e persuasiva para uma campanha de marketing de uma loja de pisos e revestimentos chamada "Casa dos Pisos". A mensagem deve ter no máximo 3 linhas, ser informal e amigável, usar emojis com moderação e incluir {nome} para personalizar. '+(cur?'Contexto atual: '+cur:'');
+  }else{
+    var cur=(document.getElementById(fieldId)||{}).value||'';
+    prompt='Analise esta imagem de produto/campanha de uma loja de pisos e revestimentos chamada "Casa dos Pisos" e crie uma '+(alvo==='cap'?'legenda curta (máximo 1 linha) para WhatsApp, direta e atrativa, com 1 emoji':'mensagem de texto curta (2-3 linhas) para acompanhar a imagem no WhatsApp, informal e persuasiva, use {nome} para personalizar')+'. Responda APENAS com o texto, sem explicações.'+(cur?' Aprimore este texto: '+cur:'');
+  }
+  try{
+    var bodyReq={prompt:prompt,image_url:MEDIA_B64_RAW&&MEDIA_B64_RAW.startsWith('http')?MEDIA_B64_RAW:null};
+    var r=await req('POST','/ai/generate-text',bodyReq);
+    if(r&&r.success&&r.data&&r.data.text){
+      var el=document.getElementById(fieldId);
+      if(el){el.value=r.data.text;el.dispatchEvent(new Event('input'));}
+      toast('✨ Texto gerado!','ok');
+    }else{
+      toast((r&&r.error)||'Erro ao gerar texto','err');
+    }
+  }catch(e){toast('Erro de conexão','err');}
+  if(spin)spin.style.display='none';
+}
+
+async function salvar(enviarAgora){
+  var nome=(document.getElementById('f-nome')||{}).value||'';nome=nome.trim();
+  var tid=(document.getElementById('f-term')||{}).value||'';
+  if(!nome){toast('Nome é obrigatório','err');return;}
+  if(CANAL!=='email'&&!tid){toast('Selecione um terminal','err');return;}
+  // Para mídia: verifica se upload foi concluído
+  if(CANAL!=='email'&&TIPO!=='text'&&!MEDIA_B64_RAW){toast('Aguarde o upload do arquivo concluir ou selecione um arquivo','err');return;}
+  // Para texto puro: exige conteúdo (apenas se canal WA)
+  if(CANAL!=='email'&&TIPO==='text'){
+    var txtVal=(document.getElementById('f-text')||{}).value||'';
+    if(!txtVal.trim()){toast('Digite uma mensagem','err');return;}
+  }
+  // Validações de email
+  if(CANAL==='email'||CANAL==='both'){
+    var subjVal=(document.getElementById('f-email-subject')||{}).value||'';
+    var bodyVal=(document.getElementById('f-email-body')||{}).value||'';
+    if(!subjVal.trim()){toast('Assunto do e-mail é obrigatório','err');return;}
+    if(!bodyVal.trim()){toast('Corpo do e-mail é obrigatório','err');return;}
+  }
+  // Bloqueia salvar sem contatos
+  if(!CONTACTS.length){toast('Adicione pelo menos 1 contato antes de salvar','err');return;}
+  var capVal=(document.getElementById('f-cap')||{}).value||'';
+  var txtMsg=(document.getElementById('f-text')||{}).value||'';
+  var txtMediaMsg=(document.getElementById('f-text-media')||{}).value||'';
+  // Para imagem/vídeo: caption vai como legenda; texto adicional vai como message_content
+  // Para áudio/documento: caption é a legenda
+  // Para texto puro: message_content é o texto
+  var msgContent, captionVal;
+  if(TIPO==='text'){
+    msgContent=txtMsg;
+    captionVal='';
+  }else if(TIPO==='image'||TIPO==='video'){
+    msgContent=txtMediaMsg; // texto adicional separado (enviado junto)
+    captionVal=capVal;      // legenda diretamente na mídia
+  }else{
+    msgContent=capVal||'';
+    captionVal=capVal;
+  }
+  var useFirst=document.getElementById('f-firstname');
+  var body={
+    name:nome,terminal_id:tid,message_type:TIPO,
+    message_content:msgContent,
+    media_url:MEDIA_B64_RAW||'',
+    media_caption:captionVal,
+    filename:MEDIA_META?MEDIA_META.name:'',
+    scheduled_at:(document.getElementById('f-sched')||{}).value||null,
+    interval_sec:parseInt((document.getElementById('f-iv')||{}).value)||5,
+    use_first_name:useFirst&&useFirst.checked?1:0,
+    channel:CANAL,
+    email_subject:(document.getElementById('f-email-subject')||{}).value||'',
+    email_body:(document.getElementById('f-email-body')||{}).value||''
+  };
+
+  // ── Modo edição: PUT; modo novo: POST ──────────────────────────────────────
+  var r, bid;
+  if(EDITING_ID){
+    r=await req('PUT','/broadcasts/'+EDITING_ID,body);
+    if(!r||!r.success){toast(r?(r.error||'Erro ao salvar campanha'):'Erro de conexão','err');return;}
+    bid=EDITING_ID;
+    // Só adiciona contatos NOVOS (sem flag _existing)
+    var novos=CONTACTS.filter(function(c){return !c._existing;});
+    if(novos.length){
+      toast('Adicionando '+novos.length+' novos contatos...','info');
+      var added=0;
+      for(var i=0;i<novos.length;i++){
+        var cr=await req('POST','/broadcasts/'+bid+'/contacts',{phone:novos[i].phone,name:novos[i].name,email:novos[i].email||null});
+        if(cr&&cr.success)added++;
+        if(i>0&&i%20===0)await new Promise(function(res){setTimeout(res,50);});
+      }
+      toast('✅ Campanha atualizada com '+added+' novos contatos!','ok');
+    }else{
+      toast('✅ Campanha atualizada!','ok');
+    }
+  }else{
+    r=await req('POST','/broadcasts',body);
+    if(!r||!r.success){toast(r?(r.error||'Erro ao criar campanha'):'Erro de conexão','err');return;}
+    bid=r.data&&r.data.id;
+    if(CONTACTS.length&&bid){
+      toast('Adicionando '+CONTACTS.length+' contatos...','info');
+      var added=0;
+      for(var i=0;i<CONTACTS.length;i++){
+        var cr=await req('POST','/broadcasts/'+bid+'/contacts',{phone:CONTACTS[i].phone,name:CONTACTS[i].name,email:CONTACTS[i].email||null});
+        if(cr&&cr.success)added++;
+        if(i>0&&i%20===0)await new Promise(function(res){setTimeout(res,50);});
+      }
+      toast('✅ Campanha criada com '+added+' contatos!','ok');
+    }else toast('✅ Campanha criada!','ok');
+  }
+  // ──────────────────────────────────────────────────────────────────────────
+
+  fechar('m-nova');carregar();
+  if(enviarAgora&&bid)setTimeout(function(){enviar(bid);},700);
+}
+
+function abrir(id){var e=document.getElementById(id);if(e)e.classList.add('on');}
+function fechar(id){var e=document.getElementById(id);if(e)e.classList.remove('on');}
+// Modais: nao fechar ao clicar no backdrop (prevencao de perda de dados)
+
+// Drag & drop
+var uz=document.getElementById('upzone');
+if(uz){
+  uz.addEventListener('dragover',function(e){e.preventDefault();uz.classList.add('drag');});
+  uz.addEventListener('dragleave',function(){uz.classList.remove('drag');});
+  uz.addEventListener('drop',function(e){
+    e.preventDefault();uz.classList.remove('drag');
+    var file=e.dataTransfer.files[0];if(!file)return;
+    var fi=document.getElementById('f-file');
+    try{var dt=new DataTransfer();dt.items.add(file);fi.files=dt.files;}catch(ex){}
+    handleFile({files:[file]});
+  });
+}
+
+carregar();
+setInterval(carregar,20000);
+</script>
+<!-- PWA: Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => console.log('SW registrado:', reg.scope))
+      .catch(err => console.log('SW erro:', err));
+  });
+}
+</script>
+</body>
+</html>

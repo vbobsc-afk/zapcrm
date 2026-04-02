@@ -1,0 +1,31 @@
+Options -Indexes
+
+<Files "broadcast_send.php">
+  php_value max_execution_time 0
+  php_value default_socket_timeout -1
+</Files>
+<Files ".env">
+  Order Allow,Deny
+  Deny from all
+</Files>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Webhook direto
+  RewriteRule ^webhook$ webhook.php [L,QSA]
+
+  # zap_backend.php com path info (ex: /zap_backend.php/api/auth/login)
+  RewriteRule ^zap_backend\.php(/.*)?$ zap_backend.php [L,QSA]
+
+  # Arquivos e pastas existentes — acessa direto
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # /api → api.php
+  RewriteRule ^api api.php [L,QSA]
+
+  # Todo o resto → SPA
+  RewriteRule ^ index.html [L]
+</IfModule>
